@@ -1,0 +1,1011 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+:root {
+  --bp-cream: #f7f3eb;
+  --bp-white: #fffdf9;
+  --bp-brown: #35231c;
+  --bp-dark: #211611;
+  --bp-burgundy: #713b37;
+  --bp-gold: #b18a55;
+  --bp-muted: #82766d;
+  --bp-border: #e7dfd3;
+}
+
+.birthday-page {
+  background: var(--bp-cream);
+  color: var(--bp-brown);
+  font-family: "DM Sans", sans-serif;
+  overflow: hidden;
+}
+
+.birthday-page * {
+  box-sizing: border-box;
+}
+
+.birthday-page button,
+.birthday-page input,
+.birthday-page select,
+.birthday-page textarea {
+  font-family: inherit;
+}
+
+.birthday-page button {
+  cursor: pointer;
+}
+
+/* Announcement */
+
+.birthday-announcement {
+  background: var(--bp-burgundy);
+  color: white;
+  text-align: center;
+  padding: 12px;
+  letter-spacing: 2px;
+  font-size: 11px;
+}
+
+/* Header */
+
+.birthday-header {
+  min-height: 85px;
+  padding: 20px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  background: var(--bp-white);
+  border-bottom: 1px solid var(--bp-border);
+}
+
+.birthday-logo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--bp-brown);
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-size: 17px;
+}
+
+.birthday-logo-icon {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bp-gold);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  color: var(--bp-burgundy);
+}
+
+.birthday-logo small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 2px;
+  margin-top: 5px;
+  color: var(--bp-muted);
+}
+
+.birthday-nav {
+  display: flex;
+  gap: 32px;
+}
+
+.birthday-nav a {
+  text-decoration: none;
+  color: var(--bp-brown);
+  font-size: 13px;
+  transition: .3s;
+}
+
+.birthday-nav a:hover,
+.birthday-nav-active {
+  color: var(--bp-gold) !important;
+}
+
+.birthday-header-button {
+  padding: 13px 24px;
+  background: var(--bp-brown);
+  color: white;
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* Hero */
+
+.birthday-hero {
+  min-height: 620px;
+  background-image:
+    linear-gradient(rgba(28, 18, 12, .45), rgba(28, 18, 12, .60)),
+    url("https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=1800");
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+}
+
+.birthday-hero-overlay {
+  max-width: 900px;
+  padding: 80px 10%;
+  color: white;
+}
+
+.birthday-eyebrow {
+  color: var(--bp-gold);
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.birthday-hero h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(50px, 7vw, 88px);
+  font-weight: 400;
+  line-height: 1.08;
+  margin: 25px 0;
+}
+
+.birthday-hero p {
+  max-width: 550px;
+  line-height: 1.9;
+  color: #f0e6dc;
+  font-size: 15px;
+}
+
+.birthday-hero-button {
+  margin-top: 30px;
+  padding: 17px 30px;
+  border: none;
+  background: var(--bp-gold);
+  color: white;
+  font-size: 11px;
+  letter-spacing: 2px;
+  transition: .3s;
+}
+
+.birthday-hero-button:hover {
+  background: white;
+  color: var(--bp-brown);
+}
+
+/* Intro */
+
+.birthday-intro {
+  text-align: center;
+  padding: 100px 20px;
+  max-width: 850px;
+  margin: auto;
+}
+
+.birthday-intro h2 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(35px, 4vw, 50px);
+  font-weight: 400;
+  margin: 20px 0;
+}
+
+.birthday-intro p {
+  color: var(--bp-muted);
+  line-height: 1.9;
+  max-width: 650px;
+  margin: auto;
+}
+
+/* Planner */
+
+.birthday-planner {
+  padding: 90px 7%;
+  background: var(--bp-white);
+}
+
+.birthday-planner-heading {
+  text-align: center;
+  margin-bottom: 55px;
+}
+
+.birthday-planner-heading h2 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(35px, 4vw, 52px);
+  font-weight: 400;
+  margin: 18px 0;
+}
+
+.birthday-planner-heading p {
+  color: var(--bp-muted);
+  font-size: 14px;
+}
+
+/* Progress */
+
+.birthday-progress {
+  display: flex;
+  justify-content: space-between;
+  max-width: 850px;
+  margin: 0 auto 60px;
+  position: relative;
+}
+
+.birthday-progress::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: var(--bp-border);
+}
+
+.birthday-progress-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--bp-muted);
+  font-size: 11px;
+}
+
+.birthday-progress-circle {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: var(--bp-cream);
+  border: 1px solid var(--bp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.birthday-progress-item.active .birthday-progress-circle,
+.birthday-progress-item.completed .birthday-progress-circle {
+  background: var(--bp-burgundy);
+  color: white;
+  border-color: var(--bp-burgundy);
+}
+
+.birthday-progress-item.active {
+  color: var(--bp-burgundy);
+  font-weight: 700;
+}
+
+/* Steps */
+
+.birthday-step {
+  max-width: 1200px;
+  margin: auto;
+  min-height: 400px;
+}
+
+.birthday-step-title {
+  margin-bottom: 35px;
+}
+
+.birthday-step-title > span {
+  color: var(--bp-gold);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.birthday-step-title h3 {
+  font-family: "Playfair Display", serif;
+  font-size: 36px;
+  font-weight: 400;
+  margin: 12px 0;
+}
+
+.birthday-step-title p {
+  color: var(--bp-muted);
+  font-size: 14px;
+}
+
+/* Forms */
+
+.birthday-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+}
+
+.birthday-page label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--bp-brown);
+}
+
+.birthday-page input,
+.birthday-page select,
+.birthday-page textarea {
+  width: 100%;
+  padding: 15px;
+  margin-top: 10px;
+  border: 1px solid var(--bp-border);
+  background: white;
+  color: var(--bp-brown);
+  outline: none;
+  border-radius: 0;
+  transition: border .3s;
+}
+
+.birthday-page input:focus,
+.birthday-page select:focus,
+.birthday-page textarea:focus {
+  border-color: var(--bp-gold);
+}
+
+.birthday-full-label {
+  margin-top: 25px;
+}
+
+.birthday-page textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* Cakes */
+
+.birthday-cake-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.birthday-cake-card {
+  border: 1px solid var(--bp-border);
+  background: white;
+  text-align: left;
+  padding: 0;
+  position: relative;
+  transition: .3s;
+  color: var(--bp-brown);
+}
+
+.birthday-cake-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 35px rgba(53, 35, 28, .08);
+}
+
+.birthday-cake-card.selected {
+  border: 2px solid var(--bp-burgundy);
+}
+
+.birthday-cake-image {
+  height: 260px;
+  position: relative;
+  overflow: hidden;
+}
+
+.birthday-cake-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: .6s;
+}
+
+.birthday-cake-card:hover img {
+  transform: scale(1.06);
+}
+
+.birthday-selected-badge {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background: var(--bp-burgundy);
+  color: white;
+  padding: 9px 12px;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.birthday-cake-content {
+  padding: 25px;
+}
+
+.birthday-cake-content h4 {
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 400;
+  margin: 0 0 10px;
+}
+
+.birthday-cake-content p {
+  font-size: 12px;
+  color: var(--bp-muted);
+  line-height: 1.8;
+  min-height: 45px;
+}
+
+.birthday-cake-content strong {
+  color: var(--bp-burgundy);
+  font-size: 17px;
+}
+
+/* Cake customization */
+
+.birthday-customization {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 25px;
+  margin-top: 35px;
+}
+
+/* Decorations */
+
+.birthday-decoration-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.birthday-decoration-card {
+  position: relative;
+  padding: 35px 25px;
+  background: white;
+  border: 1px solid var(--bp-border);
+  text-align: center;
+  color: var(--bp-brown);
+  transition: .3s;
+}
+
+.birthday-decoration-card:hover {
+  transform: translateY(-5px);
+}
+
+.birthday-decoration-card.selected {
+  border: 2px solid var(--bp-burgundy);
+  background: #fcf7f3;
+}
+
+.birthday-decoration-icon {
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+.birthday-decoration-card h4 {
+  font-family: "Playfair Display", serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.birthday-decoration-card p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--bp-muted);
+  min-height: 55px;
+}
+
+.birthday-decoration-card strong {
+  color: var(--bp-burgundy);
+}
+
+.birthday-decoration-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--bp-burgundy);
+  color: white;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Theme */
+
+.birthday-theme-section {
+  margin-top: 50px;
+}
+
+.birthday-theme-section h4 {
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.birthday-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.birthday-theme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--bp-border);
+  background: white;
+  color: var(--bp-brown);
+  font-size: 13px;
+}
+
+.birthday-theme.selected {
+  border: 2px solid var(--bp-burgundy);
+}
+
+.birthday-theme-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.theme-dot-0 {
+  background: linear-gradient(135deg, #e8a3b7, #d5a346);
+}
+
+.theme-dot-1 {
+  background: linear-gradient(135deg, #c48e87, #e8c2a4);
+}
+
+.theme-dot-2 {
+  background: linear-gradient(135deg, #211611, #d4ad68);
+}
+
+.theme-dot-3 {
+  background: linear-gradient(135deg, #713b37, #d4ad68);
+}
+
+.theme-dot-4 {
+  background: linear-gradient(135deg, #ffffff, #c4c4c4);
+}
+
+.theme-dot-5 {
+  background: linear-gradient(135deg, #a5c5de, #ffffff);
+}
+
+/* Food */
+
+.birthday-food-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.birthday-food-card {
+  padding: 25px;
+  background: white;
+  border: 1px solid var(--bp-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.birthday-food-card h4 {
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+  font-weight: 400;
+  margin: 0 0 10px;
+}
+
+.birthday-food-card strong {
+  color: var(--bp-burgundy);
+}
+
+.birthday-food-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.birthday-food-controls button {
+  width: 35px;
+  height: 35px;
+  border: 1px solid var(--bp-border);
+  background: var(--bp-cream);
+  font-size: 20px;
+  color: var(--bp-brown);
+}
+
+.birthday-food-controls button:hover {
+  background: var(--bp-burgundy);
+  color: white;
+}
+
+.birthday-food-controls span {
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Extras */
+
+.birthday-extras-section {
+  margin-top: 50px;
+}
+
+.birthday-extras-section h4 {
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.birthday-extras-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.birthday-extra-card {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--bp-border);
+  background: white;
+  text-align: left;
+  color: var(--bp-brown);
+}
+
+.birthday-extra-card.selected {
+  border: 2px solid var(--bp-burgundy);
+  background: #fcf7f3;
+}
+
+.birthday-extra-card > span {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--bp-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.birthday-extra-card strong,
+.birthday-extra-card small {
+  display: block;
+}
+
+.birthday-extra-card small {
+  margin-top: 8px;
+  color: var(--bp-burgundy);
+}
+
+/* Summary */
+
+.birthday-summary {
+  background: var(--bp-cream);
+  padding: 35px;
+}
+
+.birthday-summary-section {
+  padding: 25px 0;
+  border-bottom: 1px solid var(--bp-border);
+}
+
+.birthday-summary-section h4 {
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  font-weight: 400;
+  margin: 0 0 20px;
+}
+
+.birthday-summary-section p {
+  color: var(--bp-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.birthday-summary-section p strong {
+  color: var(--bp-brown);
+}
+
+.birthday-summary-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 30px;
+}
+
+.birthday-summary-total span {
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+}
+
+.birthday-summary-total strong {
+  font-size: 30px;
+  color: var(--bp-burgundy);
+}
+
+.birthday-confirmation-note {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f1e8dd;
+  border-left: 3px solid var(--bp-gold);
+  font-size: 12px;
+  color: var(--bp-muted);
+  line-height: 1.8;
+}
+
+/* Step Navigation */
+
+.birthday-step-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 60px;
+  padding-top: 30px;
+  border-top: 1px solid var(--bp-border);
+}
+
+.birthday-back-button,
+.birthday-next-button {
+  padding: 17px 30px;
+  border: none;
+  letter-spacing: 1.5px;
+  font-size: 11px;
+}
+
+.birthday-back-button {
+  background: var(--bp-cream);
+  color: var(--bp-brown);
+  border: 1px solid var(--bp-border);
+}
+
+.birthday-next-button {
+  background: var(--bp-burgundy);
+  color: white;
+}
+
+.birthday-next-button:hover {
+  background: var(--bp-dark);
+}
+
+.birthday-step-price {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--bp-muted);
+  text-align: right;
+}
+
+.birthday-step-price strong {
+  display: block;
+  font-size: 22px;
+  color: var(--bp-burgundy);
+  margin-top: 5px;
+}
+
+/* Inspiration */
+
+.birthday-inspiration {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 500px;
+  background: var(--bp-dark);
+  color: white;
+}
+
+.birthday-inspiration-content {
+  padding: 90px 10%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.birthday-inspiration-content h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.birthday-inspiration-content p {
+  color: #c8b8aa;
+  line-height: 1.9;
+}
+
+.birthday-inspiration-content a {
+  display: inline-block;
+  margin-top: 25px;
+  color: var(--bp-gold);
+  text-decoration: none;
+  letter-spacing: 2px;
+  font-size: 12px;
+}
+
+.birthday-inspiration-image {
+  min-height: 500px;
+}
+
+.birthday-inspiration-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Footer */
+
+.birthday-footer {
+  background: #17100c;
+  color: white;
+  padding: 60px 7% 25px;
+}
+
+.birthday-footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  padding-bottom: 40px;
+}
+
+.birthday-footer-top h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.birthday-footer-top p {
+  font-size: 12px;
+  color: #c3b4a7;
+}
+
+.birthday-footer-links {
+  display: flex;
+  gap: 25px;
+  flex-wrap: wrap;
+}
+
+.birthday-footer-links a {
+  color: #e4d7cb;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.birthday-footer-links a:hover {
+  color: var(--bp-gold);
+}
+
+.birthday-footer-bottom {
+  border-top: 1px solid #3b2e25;
+  padding-top: 25px;
+  text-align: center;
+  color: #a89a8e;
+  font-size: 11px;
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+  .birthday-cake-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .birthday-decoration-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .birthday-header {
+    flex-wrap: wrap;
+  }
+
+  .birthday-nav {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .birthday-header {
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .birthday-nav {
+    width: 100%;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .birthday-nav a {
+    font-size: 11px;
+  }
+
+  .birthday-header-button {
+    display: none;
+  }
+
+  .birthday-hero {
+    min-height: 500px;
+  }
+
+  .birthday-hero-overlay {
+    padding: 50px 7%;
+  }
+
+  .birthday-hero h1 {
+    font-size: 55px;
+  }
+
+  .birthday-intro {
+    padding: 70px 25px;
+  }
+
+  .birthday-planner {
+    padding: 60px 20px;
+  }
+
+  .birthday-progress-item span {
+    font-size: 9px;
+  }
+
+  .birthday-progress-circle {
+    width: 35px;
+    height: 35px;
+  }
+
+  .birthday-progress::before {
+    top: 17px;
+  }
+
+  .birthday-form-grid,
+  .birthday-cake-grid,
+  .birthday-customization,
+  .birthday-decoration-grid,
+  .birthday-theme-grid,
+  .birthday-food-grid,
+  .birthday-extras-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .birthday-cake-image {
+    height: 280px;
+  }
+
+  .birthday-step-title h3 {
+    font-size: 29px;
+  }
+
+  .birthday-food-card {
+    flex-wrap: wrap;
+  }
+
+  .birthday-step-navigation {
+    flex-wrap: wrap;
+  }
+
+  .birthday-step-price {
+    order: 3;
+    width: 100%;
+  }
+
+  .birthday-next-button {
+    margin-left: auto;
+  }
+
+  .birthday-inspiration {
+    grid-template-columns: 1fr;
+  }
+
+  .birthday-inspiration-content {
+    padding: 70px 25px;
+  }
+
+  .birthday-inspiration-content h2 {
+    font-size: 38px;
+  }
+
+  .birthday-inspiration-image {
+    height: 350px;
+    min-height: 350px;
+  }
+
+  .birthday-footer-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .birthday-footer-links {
+    gap: 18px;
+  }
+}

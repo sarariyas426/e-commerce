@@ -1,0 +1,46 @@
+.register-image {
+  background-image: url("https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1600");
+}
+
+.register-form-side {
+  padding-top: 35px;
+  padding-bottom: 35px;
+}
+
+.register-form-side .auth-form-container h2 {
+  font-size: 45px;
+}
+
+.register-form-side .auth-description {
+  margin-bottom: 25px;
+}
+
+.register-form-side .auth-input-group {
+  margin-bottom: 16px;
+}
+
+.register-form-side .auth-input-group input {
+  height: 48px;
+}
+
+.register-form-side .auth-divider {
+  margin: 22px 0;
+}
+
+.register-form-side .back-home {
+  margin-top: 22px;
+}
+
+.register-form-side .auth-copyright {
+  margin-top: 35px;
+}
+
+@media (max-width: 850px) {
+  .register-form-side .auth-form-container h2 {
+    font-size: 39px;
+  }
+
+  .register-form-side .auth-input-group {
+    margin-bottom: 18px;
+  }
+}
