@@ -1,0 +1,15 @@
+header.header {
+  background: rgba(36, 20, 13, 0.95);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(233, 201, 165, 0.25);
+  box-shadow: 0 8px 24px rgba(36, 20, 13, 0.25);
+}
+
+header.header .navigation a {
+  color: #ecd9bf;
+}
+
+header.header .navigation a:hover {
+  color: #ffffff;
+}

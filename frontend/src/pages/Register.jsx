@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { apiRequest } from "../api";
 import "./Register.css";
 
 function Register() {
@@ -19,28 +20,36 @@ const destination = location.state?.from || "/dashboard";
     password: "",
     confirmPassword: "",
   });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (formData.password !== formData.confirmPassword) {
-      alert("Passwords do not match!");
+      setError("Passwords do not match.");
       return;
     }
 
-    // Temporary frontend demo registration.
-    // Real account creation will be connected to the backend later.
-    const user = {
-      name: formData.name,
-      email: formData.email,
-      phone: formData.phone,
-    };
-
-    // Save user login through AuthContext
-    login(user);
-
-    // Navigate to the requested page
-    navigate(destination, { replace: true });
+    setError("");
+    setLoading(true);
+    try {
+      const data = await apiRequest("/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          password: formData.password,
+        }),
+      });
+      login(data.user, data.token);
+      navigate(destination, { replace: true });
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -181,8 +190,10 @@ const destination = location.state?.from || "/dashboard";
               />
             </div>
 
-            <button type="submit" className="auth-submit">
-              CREATE ACCOUNT <span>→</span>
+            {error && <p className="auth-error" role="alert">{error}</p>}
+
+            <button type="submit" className="auth-submit" disabled={loading}>
+              {loading ? "CREATING ACCOUNT..." : <>CREATE ACCOUNT <span>→</span></>}
             </button>
           </form>
 

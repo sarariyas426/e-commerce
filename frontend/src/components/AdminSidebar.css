@@ -1,0 +1,24 @@
+.admin-logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 13px 14px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #cdbca6;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.admin-logout-btn span {
+  font-size: 17px;
+}
+
+.admin-logout-btn:hover {
+  background: #b9773f;
+  color: #fff;
+}

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { apiRequest } from "../api";
 import "./Login.css";
 
 function Login() {
@@ -14,24 +15,27 @@ function Login() {
     email: "",
     password: "",
   });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 const destination = location.state?.from || "/dashboard";
  
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Temporary frontend demo login.
-    // Real authentication will be connected to the backend later.
-    const user = {
-      email: formData.email,
-      name: formData.email.split("@")[0],
-    };
-
-    // Save login through AuthContext
-    login(user);
-
-    // Navigate to the requested page
-    navigate(destination, { replace: true });
+    setError("");
+    setLoading(true);
+    try {
+      const data = await apiRequest("/auth/login", {
+        method: "POST",
+        body: JSON.stringify(formData),
+      });
+      login(data.user, data.token);
+      navigate(destination, { replace: true });
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -119,6 +123,8 @@ const destination = location.state?.from || "/dashboard";
               />
             </div>
 
+            {error && <p className="auth-error" role="alert">{error}</p>}
+
             <div className="auth-options">
               <label className="remember-option">
                 <input type="checkbox" />
@@ -130,8 +136,8 @@ const destination = location.state?.from || "/dashboard";
               </span>
             </div>
 
-            <button type="submit" className="auth-submit">
-              SIGN IN <span>→</span>
+            <button type="submit" className="auth-submit" disabled={loading}>
+              {loading ? "SIGNING IN..." : <>SIGN IN <span>→</span></>}
             </button>
           </form>
 

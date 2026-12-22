@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { apiRequest } from "../api";
 import "./Reservation.css";
 
 function Reservation() {
+  const { user } = useAuth();
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
+    name: user?.name || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
     date: "",
     time: "",
     guests: "2",
@@ -16,6 +19,8 @@ function Reservation() {
   });
 
   const [confirmation, setConfirmation] = useState(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -24,26 +29,34 @@ function Reservation() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const reservation = {
-      ...formData,
-      id: Date.now(),
-      status: "Pending",
-      createdAt: new Date().toISOString(),
-    };
-
-    const existingReservations = JSON.parse(
-      localStorage.getItem("brewHavenReservations") || "[]"
-    );
-
-    localStorage.setItem(
-      "brewHavenReservations",
-      JSON.stringify([...existingReservations, reservation])
-    );
-
-    setConfirmation(reservation);
+    setError("");
+    setSaving(true);
+    try {
+      const data = await apiRequest("/bookings", {
+        method: "POST",
+        token: localStorage.getItem("brewHavenToken"),
+        body: JSON.stringify({
+          customerName: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          bookingDate: formData.date,
+          bookingTime: formData.time,
+          guests: formData.guests,
+          occasion: formData.occasion,
+          bookingType: "reservation",
+          seating: formData.seating,
+          specialRequests: formData.requests,
+        }),
+      });
+      setConfirmation({ ...formData, id: data.booking._id });
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const today = new Date().toLocaleDateString("en-CA");
@@ -311,11 +324,14 @@ function Reservation() {
                   />
                 </div>
 
+                {error && <p className="reservation-form-note" role="alert">{error}</p>}
+
                 <button
                   type="submit"
                   className="reservation-submit-button"
+                  disabled={saving}
                 >
-                  CONFIRM RESERVATION →
+                  {saving ? "SENDING REQUEST..." : "CONFIRM RESERVATION →"}
                 </button>
 
                 <p className="reservation-form-note">

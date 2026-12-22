@@ -1,120 +1,74 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { apiRequest } from "../api";
 import "./BirthdayParty.css";
 
+/* ================= DATA (prices in Rs.) ================= */
+
 const cakes = [
-  {
-    id: 1,
-    name: "Chocolate Truffle",
-    price: 45,
-    image:
-      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800",
-    description: "Rich chocolate layers with silky ganache.",
-  },
-  {
-    id: 2,
-    name: "Red Velvet",
-    price: 48,
-    image:
-      "https://images.unsplash.com/photo-1586788680434-30d324b2d6d6?w=800",
-    description: "Classic red velvet with cream cheese frosting.",
-  },
-  {
-    id: 3,
-    name: "Vanilla Dream",
-    price: 38,
-    image:
-      "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800",
-    description: "Soft vanilla sponge with fresh cream.",
-  },
-  {
-    id: 4,
-    name: "Strawberry Bliss",
-    price: 50,
-    image:
-      "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=800",
-    description: "Fresh strawberries and creamy layers.",
-  },
-  {
-    id: 5,
-    name: "Black Forest",
-    price: 46,
-    image:
-      "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=800",
-    description: "Chocolate, cherries and whipped cream.",
-  },
-  {
-    id: 6,
-    name: "Custom Celebration Cake",
-    price: 65,
-    image:
-      "https://images.unsplash.com/photo-1535254973040-607b95d80b9b?w=800",
-    description: "A beautiful cake created for your celebration.",
-  },
+  { id: 1, name: "Chocolate Truffle", price: 4500, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300" },
+  { id: 2, name: "Red Velvet", price: 4800, image: "https://images.unsplash.com/photo-1586788680434-30d324b2d6d6?w=300" },
+  { id: 3, name: "Vanilla Dream", price: 3800, image: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=300" },
+  { id: 4, name: "Strawberry Bliss", price: 5000, image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=300" },
+  { id: 5, name: "Black Forest", price: 4600, image: "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=300" },
+  { id: 6, name: "Custom Cake", price: 6500, image: "https://images.unsplash.com/photo-1535254973040-607b95d80b9b?w=300" },
 ];
 
+const cakeSizePrices = { "0.5 kg": 0, "1 kg": 1500, "2 kg": 3000, "3 kg": 5000 };
+
 const decorations = [
-  {
-    name: "Classic Celebration",
-    price: 35,
-    description: "Balloons, birthday banner & table styling",
-  },
-  {
-    name: "Elegant Moments",
-    price: 65,
-    description: "Flowers, candles & elegant table decor",
-  },
-  {
-    name: "Luxury Surprise",
-    price: 110,
-    description: "Premium backdrop, balloons & floral styling",
-  },
-  {
-    name: "Dream Celebration",
-    price: 150,
-    description: "Full celebration styling with photo backdrop",
-  },
+  { id: 1, name: "Classic Table", price: 3500, note: "Balloons, banner & table styling", image: "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=500" },
+  { id: 2, name: "Elegant Moments", price: 6500, note: "Flowers, candles & table decor", image: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=500" },
+  { id: 3, name: "Luxury Surprise", price: 11000, note: "Backdrop, balloons & florals", image: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=500" },
+  { id: 4, name: "Dream Setup", price: 15000, note: "Full styling + photo backdrop", image: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=500" },
+];
+
+const themes = ["Pink & Gold", "Rose Gold", "Black & Gold", "Burgundy & Gold", "White & Silver", "Blue & White"];
+
+const foodItems = [
+  { id: 1, name: "Sandwich Platter", price: 3000 },
+  { id: 2, name: "Brownie Box", price: 1800 },
+  { id: 3, name: "Cupcake Box", price: 2400 },
+  { id: 4, name: "Cookie Platter", price: 2000 },
+  { id: 5, name: "Coffee Platter", price: 2500 },
+  { id: 6, name: "Mocktail Pitcher", price: 2200 },
 ];
 
 const extras = [
-  { name: "Flower Bouquet", price: 25 },
-  { name: "Surprise Gift Box", price: 20 },
-  { name: "Birthday Photo Frame", price: 15 },
-  { name: "Birthday Music", price: 10 },
-  { name: "Personal Message Card", price: 5 },
-  { name: "Extra Candles", price: 5 },
+  { id: 1, name: "Flower Bouquet", price: 2500 },
+  { id: 2, name: "Surprise Gift Box", price: 2000 },
+  { id: 3, name: "Photo Frame", price: 1500 },
+  { id: 4, name: "Birthday Music", price: 1000 },
+  { id: 5, name: "Message Card", price: 500 },
+  { id: 6, name: "Extra Candles", price: 500 },
 ];
 
-const foodItems = [
-  { name: "Mini Sandwich Platter", price: 30 },
-  { name: "Brownie Box", price: 18 },
-  { name: "Cupcake Box", price: 24 },
-  { name: "Cookie Platter", price: 20 },
-  { name: "Coffee Platter", price: 25 },
-  { name: "Mocktail Pitcher", price: 22 },
+const times = [
+  "10:00 AM", "11:00 AM", "12:00 PM", "1:00 PM", "2:00 PM", "3:00 PM",
+  "4:00 PM", "5:00 PM", "6:00 PM", "7:00 PM", "8:00 PM",
 ];
 
-const themes = [
-  "Pink & Gold",
-  "Rose Gold",
-  "Black & Gold",
-  "Burgundy & Gold",
-  "White & Silver",
-  "Blue & White",
-];
+const formatPrice = (n) => `Rs. ${Math.round(Number(n) || 0).toLocaleString("en-LK")}`;
+
+/* ================= COMPONENT ================= */
 
 function BirthdayParty() {
+  const { user } = useAuth();
   const [step, setStep] = useState(1);
+  const [bookingId, setBookingId] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const [party, setParty] = useState({
-    name: "",
-    email: "",
-    phone: "",
+    name: user?.name || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+    occasion: "Birthday",
     date: "",
     time: "",
     guests: 2,
     duration: "2 Hours",
-    occasion: "Birthday",
     specialRequests: "",
   });
 
@@ -126,733 +80,430 @@ function BirthdayParty() {
   const [selectedFood, setSelectedFood] = useState({});
   const [selectedExtras, setSelectedExtras] = useState({});
 
-  const cakeSizePrices = {
-    "0.5 kg": 0,
-    "1 kg": 15,
-    "2 kg": 30,
-    "3 kg": 50,
-  };
+  /* ---------- totals ---------- */
+  const foodTotal = Object.entries(selectedFood).reduce((sum, [id, qty]) => {
+    const item = foodItems.find((f) => f.id === Number(id));
+    return sum + (item ? item.price * qty : 0);
+  }, 0);
 
-  const total =
-    (selectedCake ? selectedCake.price + cakeSizePrices[cakeSize] : 0) +
-    (decoration ? decoration.price : 0) +
-    foodItems.reduce(
-      (sum, item) =>
-        sum + (selectedFood[item.name] ? item.price * selectedFood[item.name] : 0),
-      0
-    ) +
-    extras.reduce(
-      (sum, item) => sum + (selectedExtras[item.name] ? item.price : 0),
-      0
-    );
+  const extrasTotal = Object.entries(selectedExtras).reduce((sum, [id, on]) => {
+    const item = extras.find((x) => x.id === Number(id));
+    return sum + (on && item ? item.price : 0);
+  }, 0);
 
-  const updateParty = (field, value) => {
-    setParty((prev) => ({ ...prev, [field]: value }));
-  };
+  const cakeTotal = selectedCake ? selectedCake.price + (cakeSizePrices[cakeSize] || 0) : 0;
+  const total = cakeTotal + (decoration?.price || 0) + foodTotal + extrasTotal;
 
-  const toggleFood = (name) => {
-    setSelectedFood((prev) => ({
-      ...prev,
-      [name]: prev[name] ? 0 : 1,
-    }));
-  };
+  /* ---------- handlers ---------- */
+  const updateParty = (field, value) => setParty((p) => ({ ...p, [field]: value }));
 
-  const changeFoodQuantity = (name, amount) => {
-    setSelectedFood((prev) => ({
-      ...prev,
-      [name]: Math.max(0, (prev[name] || 0) + amount),
-    }));
-  };
+  const changeFood = (id, qty) =>
+    setSelectedFood((prev) => {
+      const next = { ...prev };
+      if (qty <= 0) delete next[id];
+      else next[id] = qty;
+      return next;
+    });
 
-  const toggleExtra = (name) => {
-    setSelectedExtras((prev) => ({
-      ...prev,
-      [name]: !prev[name],
-    }));
-  };
+  const toggleExtra = (id) => setSelectedExtras((p) => ({ ...p, [id]: !p[id] }));
 
-  const submitBooking = (e) => {
+  const goToStep2 = (e) => {
     e.preventDefault();
-
-    if (!selectedCake) {
-      alert("Please select a birthday cake.");
-      return;
-    }
-
-    if (!decoration) {
-      alert("Please select a decoration package.");
-      return;
-    }
-
-    const booking = {
-      id: "BH-" + Date.now().toString().slice(-6),
-      customer: party,
-      cake: selectedCake.name,
-      cakeSize,
-      cakeMessage,
-      decoration: decoration.name,
-      theme,
-      food: selectedFood,
-      extras: selectedExtras,
-      estimatedTotal: total,
-      status: "Pending",
-      createdAt: new Date().toISOString(),
-    };
-
-    const existingBookings =
-      JSON.parse(localStorage.getItem("brewHavenBirthdayBookings")) || [];
-
-    localStorage.setItem(
-      "brewHavenBirthdayBookings",
-      JSON.stringify([...existingBookings, booking])
-    );
-
-    alert(
-      "Your birthday celebration request has been submitted! Booking ID: " +
-        booking.id
-    );
-
-    window.location.href = "/";
+    setError("");
+    setStep(2);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  return (
-    <div className="birthday-page">
-      {/* Announcement */}
-      <div className="birthday-announcement">
-        CELEBRATE THE SWEETEST MOMENTS AT BREW HAVEN
-      </div>
+  const submitBooking = async () => {
+    if (!selectedCake || !decoration) {
+      setError("Please choose a cake and a table setup to continue.");
+      return;
+    }
 
-      {/* Header */}
-      <header className="birthday-header">
-        <Link to="/" className="birthday-logo">
-          <span className="birthday-logo-icon">B.</span>
-          <span>
-            BREW HAVEN
-            <small>COFFEE · CAKES · CELEBRATIONS</small>
-          </span>
-        </Link>
+    try {
+      setSaving(true);
+      setError("");
+      const data = await apiRequest("/bookings", {
+        method: "POST",
+        token: localStorage.getItem("brewHavenToken"),
+        body: JSON.stringify({
+          customerName: party.name,
+          email: party.email,
+          phone: party.phone,
+          bookingDate: party.date,
+          bookingTime: party.time,
+          guests: party.guests,
+          occasion: party.occasion,
+          bookingType: "party",
+          duration: party.duration,
+          specialRequests: party.specialRequests,
+          estimatedTotal: total,
+          details: {
+            cake: selectedCake.name,
+            cakeSize,
+            cakeMessage,
+            decoration: decoration.name,
+            theme,
+            food: selectedFood,
+            extras: selectedExtras,
+          },
+        }),
+      });
+      setBookingId(data.booking._id);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
-        <nav className="birthday-nav">
-          <Link to="/">Home</Link>
-          <Link to="/menu">Our Menu</Link>
-          
-          <Link to="/birthday-party" className="birthday-nav-active">
-            Celebrations
-          </Link>
-        </nav>
-
-        <Link to="/menu" className="birthday-header-button">
-          Order Online
-        </Link>
-      </header>
-
-      {/* Hero */}
-      <section className="birthday-hero">
-        <div className="birthday-hero-overlay">
-          <span className="birthday-eyebrow">
-            THE ART OF CELEBRATING
-          </span>
-
-          <h1>
-            Your Moments.
-            <br />
-            Our Magic.
-          </h1>
-
+  /* ---------- success ---------- */
+  if (bookingId) {
+    return (
+      <div className="bp-page bp-center">
+        <div className="bp-result">
+          <div className="bp-result-icon">🎂</div>
+          <span className="bp-eyebrow dark">REQUEST RECEIVED</span>
+          <h1>See you at the <em>café!</em></h1>
           <p>
-            A little cake, a little sparkle, and a whole lot of love.
-            Let us create a birthday celebration worth remembering.
+            Our team will confirm your celebration shortly and get your table
+            ready with all the little details.
           </p>
 
-          <button
-            className="birthday-hero-button"
-            onClick={() =>
-              document
-                .getElementById("birthday-planner")
-                ?.scrollIntoView({ behavior: "smooth" })
-            }
-          >
-            PLAN YOUR CELEBRATION
-          </button>
+          <div className="bp-booking-no">
+            <span>YOUR BOOKING ID</span>
+            <strong>{bookingId}</strong>
+          </div>
+
+          <div className="bp-result-actions">
+            <Link to="/" className="bp-btn solid">BACK TO HOME</Link>
+            <Link to="/dashboard" className="bp-btn ghost">my dashboard</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const foodLines = Object.entries(selectedFood)
+    .map(([id, qty]) => ({ item: foodItems.find((f) => f.id === Number(id)), qty }))
+    .filter((l) => l.item);
+
+  const extraLines = Object.entries(selectedExtras)
+    .filter(([, on]) => on)
+    .map(([id]) => extras.find((x) => x.id === Number(id)))
+    .filter(Boolean);
+
+  return (
+    <div className="bp-page">
+      {/* ================= HERO ================= */}
+      <section className="bp-hero">
+        <div className="bp-hero-bg"></div>
+
+        <header className="bp-nav">
+          <Link to="/" className="bp-brand"><span>☕</span> Brew Haven</Link>
+
+          <ol className="bp-steps">
+            <li className={step === 1 ? "now" : "done"}><b>{step === 1 ? "1" : "✓"}</b> Your day</li>
+            <li className={step === 2 ? "now" : ""}><b>2</b> Your table</li>
+          </ol>
+
+          <Link to="/" className="bp-back">← Home</Link>
+        </header>
+
+        <div className="bp-hero-in">
+          <div className="bp-hero-text">
+            <span className="bp-eyebrow">LITTLE MOMENTS, BIG MEMORIES</span>
+            <h1>Celebrate <em>with us</em></h1>
+            <p>Tell us the occasion – we'll set up a pretty table at the café.</p>
+          </div>
+
+          <div className="bp-polaroids" aria-hidden="true">
+            <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300" alt="" />
+            <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=300" alt="" />
+            <img src="https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=300" alt="" />
+          </div>
         </div>
       </section>
 
-      {/* Introduction */}
-      <section className="birthday-intro">
-        <span className="birthday-eyebrow">A SPECIAL DAY, BEAUTIFULLY DONE</span>
-
-        <h2>Make It A Little More Magical.</h2>
-
-        <p>
-          From dreamy birthday cakes to beautiful decorations, thoughtful
-          surprises and delicious treats, create your own celebration
-          experience at Brew Haven.
-        </p>
-      </section>
-
-      {/* Booking Planner */}
-      <section className="birthday-planner" id="birthday-planner">
-        <div className="birthday-planner-heading">
-          <span className="birthday-eyebrow">YOUR CELEBRATION, YOUR WAY</span>
-          <h2>Plan Your Birthday Party</h2>
-          <p>Every little detail matters. Let's make yours unforgettable.</p>
-        </div>
-
-        {/* Progress */}
-        <div className="birthday-progress">
-          {[
-            "Details",
-            "Cake",
-            "Decor",
-            "Treats",
-            "Review",
-          ].map((label, index) => (
-            <div
-              key={label}
-              className={`birthday-progress-item ${
-                step === index + 1 ? "active" : ""
-              } ${step > index + 1 ? "completed" : ""}`}
-            >
-              <div className="birthday-progress-circle">
-                {step > index + 1 ? "✓" : index + 1}
-              </div>
-              <span>{label}</span>
+      {/* ================= MAIN ================= */}
+      <main className={`bp-main step-${step}`}>
+        {/* LEFT PHOTOS (step 1 only) */}
+        {step === 1 && (
+          <aside className="bp-side">
+            <div className="bp-photo">
+              <img src="https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?w=500" alt="Birthday table setup" loading="lazy" />
+              <span className="bp-chip">🎀 Pretty Tables</span>
             </div>
-          ))}
-        </div>
+            <div className="bp-photo">
+              <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500" alt="Cozy café corner" loading="lazy" />
+              <span className="bp-chip">☕ Cozy Corners</span>
+            </div>
+          </aside>
+        )}
 
-        <form onSubmit={submitBooking}>
-          {/* STEP 1 */}
-          {step === 1 && (
-            <div className="birthday-step">
-              <div className="birthday-step-title">
-                <span>STEP 01</span>
-                <h3>Tell Us About Your Celebration</h3>
-                <p>Let's start with the details of your special day.</p>
-              </div>
+        {/* ---------- STEP 1 : DETAILS ---------- */}
+        {step === 1 && (
+          <form id="party-form" className="bp-card" onSubmit={goToStep2}>
+            <div className="bp-card-head">
+              <h2>Your day</h2>
+              <p>STEP 1 OF 2</p>
+            </div>
 
-              <div className="birthday-form-grid">
-                <label>
-                  Your Name *
-                  <input
-                    type="text"
-                    required
-                    value={party.name}
-                    onChange={(e) => updateParty("name", e.target.value)}
-                    placeholder="Your full name"
-                  />
-                </label>
+            <div className="bp-grid">
+              <label className="c3">
+                Full Name *
+                <input type="text" required value={party.name} placeholder="Your name"
+                  onChange={(e) => updateParty("name", e.target.value)} />
+              </label>
 
-                <label>
-                  Email Address *
-                  <input
-                    type="email"
-                    required
-                    value={party.email}
-                    onChange={(e) => updateParty("email", e.target.value)}
-                    placeholder="you@example.com"
-                  />
-                </label>
+              <label className="c3">
+                Phone *
+                <input type="tel" required value={party.phone} placeholder="Contact number"
+                  onChange={(e) => updateParty("phone", e.target.value)} />
+              </label>
 
-                <label>
-                  Phone Number *
-                  <input
-                    type="tel"
-                    required
-                    value={party.phone}
-                    onChange={(e) => updateParty("phone", e.target.value)}
-                    placeholder="Your phone number"
-                  />
-                </label>
+              <label className="c4">
+                Email *
+                <input type="email" required value={party.email} placeholder="you@example.com"
+                  onChange={(e) => updateParty("email", e.target.value)} />
+              </label>
 
-                <label>
-                  Celebration Type
-                  <select
-                    value={party.occasion}
-                    onChange={(e) => updateParty("occasion", e.target.value)}
-                  >
-                    <option>Birthday</option>
-                    <option>Surprise Birthday</option>
-                    <option>Anniversary</option>
-                    <option>Graduation</option>
-                    <option>Baby Shower</option>
-                    <option>Other Celebration</option>
-                  </select>
-                </label>
+              <label className="c2">
+                Occasion
+                <select value={party.occasion} onChange={(e) => updateParty("occasion", e.target.value)}>
+                  <option>Birthday</option>
+                  <option>Surprise Party</option>
+                  <option>Anniversary</option>
+                  <option>Graduation</option>
+                  <option>Baby Shower</option>
+                  <option>Other</option>
+                </select>
+              </label>
 
-                <label>
-                  Celebration Date *
-                  <input
-                    type="date"
-                    required
-                    min={new Date().toISOString().split("T")[0]}
-                    value={party.date}
-                    onChange={(e) => updateParty("date", e.target.value)}
-                  />
-                </label>
+              <label className="c2">
+                Date *
+                <input type="date" required value={party.date}
+                  min={new Date().toISOString().split("T")[0]}
+                  onChange={(e) => updateParty("date", e.target.value)} />
+              </label>
 
-                <label>
-                  Preferred Time *
-                  <select
-                    required
-                    value={party.time}
-                    onChange={(e) => updateParty("time", e.target.value)}
-                  >
-                    <option value="">Choose a time</option>
-                    <option>10:00 AM</option>
-                    <option>11:00 AM</option>
-                    <option>12:00 PM</option>
-                    <option>1:00 PM</option>
-                    <option>2:00 PM</option>
-                    <option>3:00 PM</option>
-                    <option>4:00 PM</option>
-                    <option>5:00 PM</option>
-                    <option>6:00 PM</option>
-                    <option>7:00 PM</option>
-                    <option>8:00 PM</option>
-                  </select>
-                </label>
+              <label className="c2">
+                Time *
+                <select required value={party.time} onChange={(e) => updateParty("time", e.target.value)}>
+                  <option value="">Choose time</option>
+                  {times.map((t) => <option key={t}>{t}</option>)}
+                </select>
+              </label>
 
-                <label>
-                  Number of Guests
-                  <select
-                    value={party.guests}
-                    onChange={(e) => updateParty("guests", e.target.value)}
-                  >
-                    {[2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map((num) => (
-                      <option key={num} value={num}>
-                        {num} Guests
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              <label className="c1">
+                Guests
+                <input type="number" min="1" max="100" value={party.guests}
+                  onChange={(e) => updateParty("guests", e.target.value)} />
+              </label>
 
-                <label>
-                  Party Duration
-                  <select
-                    value={party.duration}
-                    onChange={(e) => updateParty("duration", e.target.value)}
-                  >
-                    <option>1 Hour</option>
-                    <option>2 Hours</option>
-                    <option>3 Hours</option>
-                    <option>4 Hours</option>
-                  </select>
-                </label>
-              </div>
+              <label className="c3">
+                Duration
+                <select value={party.duration} onChange={(e) => updateParty("duration", e.target.value)}>
+                  <option>1 Hour</option>
+                  <option>2 Hours</option>
+                  <option>3 Hours</option>
+                  <option>4 Hours</option>
+                  <option>Full Day</option>
+                </select>
+              </label>
 
-              <label className="birthday-full-label">
-                Special Instructions
-                <textarea
-                  value={party.specialRequests}
-                  onChange={(e) =>
-                    updateParty("specialRequests", e.target.value)
-                  }
-                  placeholder="Tell us about the surprise or any special requests..."
-                />
+              <label className="c6">
+                Anything special?
+                <textarea value={party.specialRequests} placeholder="Tell us about your dream celebration..."
+                  onChange={(e) => updateParty("specialRequests", e.target.value)} />
               </label>
             </div>
-          )}
 
-          {/* STEP 2 */}
-          {step === 2 && (
-            <div className="birthday-step">
-              <div className="birthday-step-title">
-                <span>STEP 02</span>
-                <h3>Choose Your Celebration Cake</h3>
-                <p>Because every birthday deserves a beautiful cake.</p>
-              </div>
+            <p className="bp-note">🎈 No payment now – we'll confirm everything with you first.</p>
+          </form>
+        )}
 
-              <div className="birthday-cake-grid">
+        {/* ---------- STEP 2 : STYLE ---------- */}
+        {step === 2 && (
+          <section className="bp-card bp-style">
+            <div className="bp-card-head">
+              <h2>Your table</h2>
+              <p>STEP 2 OF 2</p>
+            </div>
+
+            {/* CAKE */}
+            <div className="bp-block">
+              <span className="bp-label">🎂 CHOOSE A CAKE</span>
+              <div className="bp-cakes">
                 {cakes.map((cake) => (
                   <button
                     type="button"
                     key={cake.id}
-                    className={`birthday-cake-card ${
-                      selectedCake?.id === cake.id ? "selected" : ""
-                    }`}
+                    className={`bp-cake ${selectedCake?.id === cake.id ? "on" : ""}`}
                     onClick={() => setSelectedCake(cake)}
                   >
-                    <div className="birthday-cake-image">
-                      <img
-                        src={cake.image}
-                        alt={cake.name}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src =
-                            "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800";
-                        }}
-                      />
-                      {selectedCake?.id === cake.id && (
-                        <span className="birthday-selected-badge">
-                          SELECTED ✓
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="birthday-cake-content">
-                      <h4>{cake.name}</h4>
-                      <p>{cake.description}</p>
-                      <strong>${cake.price.toFixed(2)}</strong>
-                    </div>
+                    <img src={cake.image} alt={cake.name} loading="lazy" />
+                    <span>
+                      <b>{cake.name}</b>
+                      <small>{formatPrice(cake.price)}</small>
+                    </span>
                   </button>
                 ))}
               </div>
 
-              <div className="birthday-customization">
+              <div className="bp-row">
                 <label>
-                  Cake Size
-                  <select
-                    value={cakeSize}
-                    onChange={(e) => setCakeSize(e.target.value)}
-                  >
-                    <option>0.5 kg</option>
-                    <option>1 kg</option>
-                    <option>2 kg</option>
-                    <option>3 kg</option>
+                  Size
+                  <select value={cakeSize} onChange={(e) => setCakeSize(e.target.value)}>
+                    <option value="0.5 kg">0.5 kg – included</option>
+                    <option value="1 kg">1 kg – +Rs. 1,500</option>
+                    <option value="2 kg">2 kg – +Rs. 3,000</option>
+                    <option value="3 kg">3 kg – +Rs. 5,000</option>
                   </select>
                 </label>
-
                 <label>
-                  Birthday Cake Message
-                  <input
-                    type="text"
-                    maxLength={50}
-                    value={cakeMessage}
-                    onChange={(e) => setCakeMessage(e.target.value)}
-                    placeholder="Happy Birthday, Sarah!"
-                  />
+                  Message on cake
+                  <input type="text" value={cakeMessage} placeholder="Happy Birthday..."
+                    onChange={(e) => setCakeMessage(e.target.value)} />
                 </label>
               </div>
             </div>
-          )}
 
-          {/* STEP 3 */}
-          {step === 3 && (
-            <div className="birthday-step">
-              <div className="birthday-step-title">
-                <span>STEP 03</span>
-                <h3>Style Your Celebration</h3>
-                <p>Choose the atmosphere you've always dreamed of.</p>
-              </div>
-
-              <div className="birthday-decoration-grid">
-                {decorations.map((item, index) => (
+            {/* TABLE SETUP */}
+            <div className="bp-block">
+              <span className="bp-label">🎀 PICK YOUR TABLE SETUP</span>
+              <div className="bp-decor">
+                {decorations.map((d) => (
                   <button
                     type="button"
-                    key={item.name}
-                    className={`birthday-decoration-card ${
-                      decoration?.name === item.name ? "selected" : ""
-                    }`}
-                    onClick={() => setDecoration(item)}
+                    key={d.id}
+                    className={`bp-decor-card ${decoration?.id === d.id ? "on" : ""}`}
+                    onClick={() => setDecoration(d)}
                   >
-                    <div className="birthday-decoration-icon">
-                      {["🎈", "🌸", "✨", "🎊"][index]}
-                    </div>
-
-                    <h4>{item.name}</h4>
-                    <p>{item.description}</p>
-                    <strong>${item.price.toFixed(2)}</strong>
-
-                    {decoration?.name === item.name && (
-                      <span className="birthday-decoration-check">✓</span>
-                    )}
+                    <img src={d.image} alt={d.name} loading="lazy" />
+                    <span className="bp-decor-info">
+                      <b>{d.name}</b>
+                      <small>{d.note}</small>
+                      <em>{formatPrice(d.price)}</em>
+                    </span>
+                    {decoration?.id === d.id && <i className="bp-tick">✓</i>}
                   </button>
                 ))}
               </div>
 
-              <div className="birthday-theme-section">
-                <h4>Choose Your Colour Theme</h4>
+              <div className="bp-pills">
+                {themes.map((t) => (
+                  <button
+                    type="button"
+                    key={t}
+                    className={`bp-pill ${theme === t ? "on" : ""}`}
+                    onClick={() => setTheme(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                <div className="birthday-theme-grid">
-                  {themes.map((item, index) => (
-                    <button
-                      type="button"
-                      key={item}
-                      className={`birthday-theme ${
-                        theme === item ? "selected" : ""
-                      }`}
-                      onClick={() => setTheme(item)}
-                    >
-                      <span
-                        className={`birthday-theme-dot theme-dot-${index}`}
-                      ></span>
-                      {item}
-                    </button>
+            {/* TREATS + EXTRAS */}
+            <div className="bp-two">
+              <div className="bp-block">
+                <span className="bp-label">🍰 TREATS &amp; DRINKS</span>
+                <div className="bp-treats">
+                  {foodItems.map((item) => (
+                    <div className="bp-treat" key={item.id}>
+                      <span>
+                        <b>{item.name}</b>
+                        <small>{formatPrice(item.price)}</small>
+                      </span>
+                      <div className="bp-qty">
+                        <button type="button" onClick={() => changeFood(item.id, (selectedFood[item.id] || 0) - 1)}>−</button>
+                        <span>{selectedFood[item.id] || 0}</span>
+                        <button type="button" onClick={() => changeFood(item.id, (selectedFood[item.id] || 0) + 1)}>+</button>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* STEP 4 */}
-          {step === 4 && (
-            <div className="birthday-step">
-              <div className="birthday-step-title">
-                <span>STEP 04</span>
-                <h3>Add Something Delicious</h3>
-                <p>Complete your celebration with delicious café favourites.</p>
-              </div>
-
-              <div className="birthday-food-grid">
-                {foodItems.map((item) => (
-                  <div className="birthday-food-card" key={item.name}>
-                    <div>
-                      <h4>{item.name}</h4>
-                      <strong>${item.price.toFixed(2)}</strong>
-                    </div>
-
-                    <div className="birthday-food-controls">
-                      <button
-                        type="button"
-                        onClick={() => changeFoodQuantity(item.name, -1)}
-                      >
-                        −
-                      </button>
-
-                      <span>{selectedFood[item.name] || 0}</span>
-
-                      <button
-                        type="button"
-                        onClick={() => changeFoodQuantity(item.name, 1)}
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="birthday-extras-section">
-                <h4>Surprise Extras</h4>
-
-                <div className="birthday-extras-grid">
+              <div className="bp-block">
+                <span className="bp-label">✿ LITTLE EXTRAS</span>
+                <div className="bp-extras">
                   {extras.map((item) => (
                     <button
                       type="button"
-                      key={item.name}
-                      className={`birthday-extra-card ${
-                        selectedExtras[item.name] ? "selected" : ""
-                      }`}
-                      onClick={() => toggleExtra(item.name)}
+                      key={item.id}
+                      className={`bp-extra ${selectedExtras[item.id] ? "on" : ""}`}
+                      onClick={() => toggleExtra(item.id)}
                     >
-                      <span>
-                        {selectedExtras[item.name] ? "✓" : "+"}
-                      </span>
-
-                      <div>
-                        <strong>{item.name}</strong>
-                        <small>${item.price.toFixed(2)}</small>
-                      </div>
+                      <span>{selectedExtras[item.id] ? "✓" : "+"}</span>
+                      <b>{item.name}</b>
+                      <small>{formatPrice(item.price)}</small>
                     </button>
                   ))}
                 </div>
               </div>
             </div>
-          )}
 
-          {/* STEP 5 */}
-          {step === 5 && (
-            <div className="birthday-step">
-              <div className="birthday-step-title">
-                <span>STEP 05</span>
-                <h3>Your Celebration Summary</h3>
-                <p>Review everything before sending your booking request.</p>
-              </div>
+            {error && <p className="bp-error">{error}</p>}
+          </section>
+        )}
 
-              <div className="birthday-summary">
-                <div className="birthday-summary-section">
-                  <h4>Celebration Details</h4>
-                  <p>
-                    <strong>Name:</strong> {party.name}
-                  </p>
-                  <p>
-                    <strong>Occasion:</strong> {party.occasion}
-                  </p>
-                  <p>
-                    <strong>Date:</strong> {party.date}
-                  </p>
-                  <p>
-                    <strong>Time:</strong> {party.time}
-                  </p>
-                  <p>
-                    <strong>Guests:</strong> {party.guests}
-                  </p>
-                  <p>
-                    <strong>Duration:</strong> {party.duration}
-                  </p>
-                </div>
+        {/* ---------- SUMMARY ---------- */}
+        <aside className="bp-summary">
+          <span className="bp-eyebrow">YOUR CELEBRATION</span>
+          <h2>Summary</h2>
 
-                <div className="birthday-summary-section">
-                  <h4>Cake</h4>
-                  <p>
-                    {selectedCake?.name} — ${selectedCake?.price.toFixed(2)}
-                  </p>
-                  <p>
-                    Size: {cakeSize} (+$
-                    {cakeSizePrices[cakeSize].toFixed(2)})
-                  </p>
-                  <p>Message: {cakeMessage || "No message"}</p>
-                </div>
+          <div className="bp-facts">
+            <div><span>Occasion</span><strong>{party.occasion}</strong></div>
+            <div><span>When</span><strong>{party.date ? `${party.date}${party.time ? ` · ${party.time}` : ""}` : "—"}</strong></div>
+            <div><span>Guests</span><strong>{party.guests || "—"}</strong></div>
+          </div>
 
-                <div className="birthday-summary-section">
-                  <h4>Decoration</h4>
-                  <p>
-                    {decoration?.name} — ${decoration?.price.toFixed(2)}
-                  </p>
-                  <p>Theme: {theme}</p>
-                </div>
-
-                <div className="birthday-summary-section">
-                  <h4>Food & Drinks</h4>
-
-                  {foodItems
-                    .filter((item) => selectedFood[item.name])
-                    .map((item) => (
-                      <p key={item.name}>
-                        {item.name} × {selectedFood[item.name]} — $
-                        {(item.price * selectedFood[item.name]).toFixed(2)}
-                      </p>
-                    ))}
-
-                  {!foodItems.some((item) => selectedFood[item.name]) && (
-                    <p>No additional food selected.</p>
-                  )}
-                </div>
-
-                <div className="birthday-summary-section">
-                  <h4>Surprise Extras</h4>
-
-                  {extras
-                    .filter((item) => selectedExtras[item.name])
-                    .map((item) => (
-                      <p key={item.name}>
-                        {item.name} — ${item.price.toFixed(2)}
-                      </p>
-                    ))}
-
-                  {!extras.some((item) => selectedExtras[item.name]) && (
-                    <p>No extras selected.</p>
-                  )}
-                </div>
-
-                <div className="birthday-summary-total">
-                  <span>Estimated Celebration Total</span>
-                  <strong>${total.toFixed(2)}</strong>
-                </div>
-              </div>
-
-              <div className="birthday-confirmation-note">
-                Your request will be reviewed by the café team. The date,
-                time, availability and final pricing will be confirmed
-                separately.
-              </div>
-            </div>
-          )}
-
-          {/* Navigation */}
-          <div className="birthday-step-navigation">
-            {step > 1 && (
-              <button
-                type="button"
-                className="birthday-back-button"
-                onClick={() => setStep(step - 1)}
-              >
-                ← BACK
-              </button>
+          <div className="bp-lines">
+            {selectedCake && (
+              <div><span>{selectedCake.name} ({cakeSize})</span><strong>{formatPrice(cakeTotal)}</strong></div>
             )}
-
-            <div className="birthday-step-price">
-              Estimated Total
-              <strong>${total.toFixed(2)}</strong>
-            </div>
-
-            {step < 5 ? (
-              <button
-                type="button"
-                className="birthday-next-button"
-                onClick={() => {
-                  if (step === 1) {
-                    if (
-                      !party.name ||
-                      !party.email ||
-                      !party.phone ||
-                      !party.date ||
-                      !party.time
-                    ) {
-                      alert("Please complete all required celebration details.");
-                      return;
-                    }
-                  }
-
-                  if (step === 2 && !selectedCake) {
-                    alert("Please select your cake.");
-                    return;
-                  }
-
-                  if (step === 3 && !decoration) {
-                    alert("Please select a decoration package.");
-                    return;
-                  }
-
-                  setStep(step + 1);
-                }}
-              >
-                CONTINUE →
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="birthday-next-button"
-                onClick={submitBooking}
-              >
-                REQUEST BOOKING →
-              </button>
+            {decoration && (
+              <div><span>{decoration.name} · {theme}</span><strong>{formatPrice(decoration.price)}</strong></div>
+            )}
+            {foodLines.map(({ item, qty }) => (
+              <div key={item.id}><span>{item.name} × {qty}</span><strong>{formatPrice(item.price * qty)}</strong></div>
+            ))}
+            {extraLines.map((item) => (
+              <div key={item.id}><span>{item.name}</span><strong>{formatPrice(item.price)}</strong></div>
+            ))}
+            {!selectedCake && !decoration && foodLines.length === 0 && extraLines.length === 0 && (
+              <p className="bp-empty">Your choices will appear here ☕</p>
             )}
           </div>
-        </form>
-      </section>
 
-      {/* Celebration Inspiration */}
-      <section className="birthday-inspiration">
-        <div className="birthday-inspiration-content">
-          <span className="birthday-eyebrow">MEMORIES MADE HERE</span>
-          <h2>Good Coffee. Good Cake. Good Memories.</h2>
-          <p>
-            The best celebrations aren't just about the decorations.
-            They're about the people, the laughter and those moments
-            you wish could last a little longer.
-          </p>
-          <Link to="/menu">EXPLORE OUR MENU →</Link>
-        </div>
-
-        <div className="birthday-inspiration-image">
-          <img
-            src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200"
-            alt="Beautiful celebration"
-          />
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="birthday-footer">
-        <div className="birthday-footer-top">
-          <div>
-            <h2>B. BREW HAVEN</h2>
-            <p>Good coffee. Great company. Beautiful celebrations.</p>
+          <div className="bp-total">
+            <span>Estimated total</span>
+            <strong>{formatPrice(total)}</strong>
           </div>
 
-          <div className="birthday-footer-links">
-            <Link to="/">Home</Link>
-            <Link to="/menu">Menu</Link>
-            <Link to="/reservation">Reservations</Link>
-            <Link to="/birthday-party">Celebrations</Link>
-          </div>
-        </div>
+          {step === 1 ? (
+            <button type="submit" form="party-form" className="bp-place">
+              CONTINUE <span>→</span>
+            </button>
+          ) : (
+            <>
+              <button type="button" className="bp-place" onClick={submitBooking} disabled={saving}>
+                {saving ? "SENDING REQUEST..." : <>REQUEST BOOKING <span>♡</span></>}
+              </button>
+              <button type="button" className="bp-more" onClick={() => setStep(1)}>
+                ← EDIT MY DETAILS
+              </button>
+            </>
+          )}
+        </aside>
+      </main>
 
-        <div className="birthday-footer-bottom">
-          © 2026 Brew Haven Coffee House. Made with love & coffee.
-        </div>
+      <footer className="bp-footer">
+        <span>☕ Brew Haven</span>
+        <p>Good coffee. Great company. Always.</p>
+        <small>© {new Date().getFullYear()} Brew Haven Coffee House</small>
       </footer>
     </div>
   );

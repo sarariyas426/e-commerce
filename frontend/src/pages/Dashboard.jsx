@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { apiRequest } from "../api";
 import "./Dashboard.css";
 
 function Dashboard() {
@@ -10,60 +11,24 @@ function Dashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [orders, setOrders] = useState([]);
   const [reservations, setReservations] = useState([]);
+  const [loadError, setLoadError] = useState("");
 
   // ========================================
   // LOAD CUSTOMER ORDERS AND BOOKINGS
   // ========================================
 
-  const loadDashboardData = () => {
+  const loadDashboardData = async () => {
     try {
-      const savedOrders = JSON.parse(
-        localStorage.getItem("brewHavenOrders") || "[]"
-      );
-
-      const savedReservations = JSON.parse(
-        localStorage.getItem("brewHavenReservations") || "[]"
-      );
-
-      const customerEmail = user?.email?.trim().toLowerCase();
-
-      const allOrders = Array.isArray(savedOrders)
-        ? savedOrders
-        : [];
-
-      const allReservations = Array.isArray(savedReservations)
-        ? savedReservations
-        : [];
-
-      // Filter orders by logged-in customer's email.
-      const customerOrders = allOrders.filter((order) => {
-        const orderEmail = (
-          order.email ||
-          order.customer?.email ||
-          ""
-        ).trim().toLowerCase();
-
-        return orderEmail === customerEmail;
-      });
-
-      // Filter bookings by logged-in customer's email.
-      const customerBookings = allReservations.filter((booking) => {
-        const bookingEmail = (
-          booking.email ||
-          booking.customer?.email ||
-          ""
-        ).trim().toLowerCase();
-
-        return bookingEmail === customerEmail;
-      });
-
-      setOrders(customerOrders);
-      setReservations(customerBookings);
-
+      setLoadError("");
+      const token = localStorage.getItem("brewHavenToken");
+      const [orderData, bookingData] = await Promise.all([
+        apiRequest("/orders/mine", { token }),
+        apiRequest("/bookings/mine", { token }),
+      ]);
+      setOrders(orderData.orders || []);
+      setReservations(bookingData.bookings || []);
     } catch (error) {
-      console.error("Unable to load dashboard data:", error);
-      setOrders([]);
-      setReservations([]);
+      setLoadError(error.message);
     }
   };
 
@@ -92,13 +57,13 @@ function Dashboard() {
 
   const totalSpent = orders.reduce(
     (total, order) =>
-      total + Number(order.total || order.grandTotal || 0),
+      total + Number(order.totalAmount || order.total || order.grandTotal || 0),
     0
   );
 
   const activeOrders = orders.filter(
     (order) =>
-      !["Delivered", "Cancelled"].includes(
+      !["Delivered", "Completed", "Cancelled"].includes(
         (order.status || "Pending").toLowerCase().replace(/^./, (c) => c.toUpperCase())
       )
   );
@@ -108,15 +73,13 @@ function Dashboard() {
   };
 
   const getOrderDate = (order) => {
-    const date = order.createdAt || order.date;
-
-    if (!date) return "Recently";
-
-    return new Date(date).toLocaleDateString();
+    return order.createdAt || order.date;
   };
 
   const getOrderTotal = (order) => {
-    return Number(order.total || order.grandTotal || 0).toFixed(2);
+    return Number(
+      order.totalAmount || order.total || order.grandTotal || 0
+    ).toLocaleString("en-LK");
   };
 
   const menuItems = [
@@ -133,6 +96,16 @@ function Dashboard() {
     "Ready",
     "Delivered",
   ];
+  const getOrderId = (order, index) =>
+    order.orderId || order.orderNumber || order._id || order.id || index + 1;
+  const formatDate = (date) =>
+    date
+      ? new Date(date).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "Recently";
 
   const getTrackingIndex = (status) => {
     const normalizedStatus = status.toLowerCase();
@@ -151,8 +124,8 @@ function Dashboard() {
     return trackingStatuses.indexOf(matchedStatus);
   };
 
-  // ========================================
-  // DASHBOARD UI
+  //========================================
+  //DASHBOARD UI
   // ========================================
 
   return (
@@ -249,6 +222,8 @@ function Dashboard() {
 
         </header>
 
+        {loadError && <p role="alert">{loadError}</p>}
+
         {/* ========================================
             OVERVIEW
         ======================================== */}
@@ -308,7 +283,7 @@ function Dashboard() {
 
               <div className="stat-card">
                 <span>TOTAL SPENT</span>
-                <h2>${totalSpent.toFixed(2)}</h2>
+                <h2>LKR{totalSpent.toFixed(2)}</h2>
                 <p>Your order history</p>
               </div>
 
@@ -368,18 +343,18 @@ function Dashboard() {
 
                       {orders.slice(-5).reverse().map((order, index) => (
 
-                        <tr key={order.id || order.orderNumber || index}>
+                        <tr key={getOrderId(order, index)}>
 
                           <td>
-                            #{order.orderNumber || order.id || index + 1}
+                            #{getOrderId(order, index)}
                           </td>
 
                           <td>
-                            {getOrderDate(order)}
+                            {formatDate(getOrderDate(order))}
                           </td>
 
                           <td>
-                            ${getOrderTotal(order)}
+                            LKR {getOrderTotal(order)}
                           </td>
 
                           <td>
@@ -480,7 +455,7 @@ function Dashboard() {
 
                   <div
                     className="order-card"
-                    key={order.id || order.orderNumber || index}
+                    key={getOrderId(order, index)}
                   >
 
                     <div className="order-card-header">
@@ -489,7 +464,7 @@ function Dashboard() {
                         <span>ORDER NUMBER</span>
 
                         <h3>
-                          #{order.orderNumber || order.id || index + 1}
+                          #{getOrderId(order, index)}
                         </h3>
                       </div>
 
@@ -502,11 +477,11 @@ function Dashboard() {
                     <div className="order-card-details">
 
                       <p>
-                        <strong>Date:</strong> {getOrderDate(order)}
+                        <strong>Date:</strong> {formatDate(getOrderDate(order))}
                       </p>
 
                       <p>
-                        <strong>Amount:</strong> ${getOrderTotal(order)}
+                        <strong>Amount:</strong> LKR {getOrderTotal(order)}
                       </p>
 
                       <p>
@@ -595,7 +570,7 @@ function Dashboard() {
 
                 <div
                   className="booking-card"
-                  key={booking.id || index}
+                  key={booking._id || booking.id || index}
                 >
 
                   <span>BOOKING #{index + 1}</span>
@@ -605,11 +580,11 @@ function Dashboard() {
                   </h3>
 
                   <p>
-                    Date: {booking.date || booking.bookingDate || "Not specified"}
+                    Date: {formatDate(booking.date || booking.bookingDate)}
                   </p>
 
                   <p>
-                    Time: {booking.time || "Not specified"}
+                    Time: {booking.time || booking.bookingTime || "Not specified"}
                   </p>
 
                   <span className="order-status">
@@ -680,7 +655,7 @@ function Dashboard() {
 
         )}
 
-        {/* FOOTER */}
+        //{/* FOOTER */}
         <footer className="dashboard-footer">
 
           <p>© 2026 BREW HAVEN COFFEEHOUSE.</p>

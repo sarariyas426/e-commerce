@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { apiRequest } from "../api";
 import "./Checkout.css";
+
+const FALLBACK_IMG = "https://placehold.co/200x200/ead4b3/4a2f21?text=Brew+Haven";
 
 function Checkout() {
   const navigate = useNavigate();
@@ -10,9 +13,22 @@ function Checkout() {
   const [cart, setCart] = useState([]);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderNumber, setOrderNumber] = useState("");
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [payhereCheckout, setPayhereCheckout] = useState(null);
+  const [pendingPaymentOrderId, setPendingPaymentOrderId] = useState("");
+  const [paymentConfigLoading, setPaymentConfigLoading] = useState(true);
+  const [paymentConfigError, setPaymentConfigError] = useState("");
+  const [paymentSetupMessage, setPaymentSetupMessage] = useState("");
+  const [onlinePaymentAvailable, setOnlinePaymentAvailable] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const payhereForm = useRef(null);
 
   const [deliveryType, setDeliveryType] = useState("delivery");
   const [paymentMethod, setPaymentMethod] = useState("cash");
+  const [billingDetails, setBillingDetails] = useState({
+    address: "",
+    city: "",
+  });
 
   const [customer, setCustomer] = useState({
     name: user?.name || "",
@@ -28,10 +44,7 @@ function Checkout() {
   // LOAD CART
   useEffect(() => {
     try {
-      const savedCart = JSON.parse(
-        localStorage.getItem("brewHavenCart") || "[]"
-      );
-
+      const savedCart = JSON.parse(localStorage.getItem("brewHavenCart") || "[]");
       setCart(Array.isArray(savedCart) ? savedCart : []);
     } catch (error) {
       console.error("Error loading cart:", error);
@@ -39,50 +52,54 @@ function Checkout() {
     }
   }, []);
 
-  // FORMAT RUPEES
-  const formatPrice = (price) => {
-    return `Rs. ${Math.round(Number(price || 0)).toLocaleString("en-LK")}`;
-  };
+  useEffect(() => {
+    apiRequest("/orders/payhere/status")
+      .then((data) => {
+        setOnlinePaymentAvailable(data.configured);
+        setPaymentSetupMessage(data.setupMessage || "");
+      })
+      .catch((error) => setPaymentConfigError(error.message))
+      .finally(() => setPaymentConfigLoading(false));
+  }, []);
 
-  // QUANTITY
-  const getQuantity = (item) => {
-    return Number(item.quantity || 1);
-  };
+  useEffect(() => {
+    if (payhereCheckout && payhereForm.current) {
+      payhereForm.current.submit();
+    }
+  }, [payhereCheckout]);
 
-  // ITEM TOTAL
+  const formatPrice = (price) =>
+    `Rs. ${Math.round(Number(price || 0)).toLocaleString("en-LK")}`;
+
+  const getQuantity = (item) => Number(item.quantity || 1);
+
   // item.price is already stored in Rupees.
-  const getItemPrice = (item) => {
-    return Number(item.price || 0) * getQuantity(item);
-  };
+  const getItemPrice = (item) => Number(item.price || 0) * getQuantity(item);
 
   // PRICE CALCULATIONS
-  const subtotal = cart.reduce(
-    (sum, item) => sum + getItemPrice(item),
-    0
-  );
-
+  const subtotal = cart.reduce((sum, item) => sum + getItemPrice(item), 0);
   const deliveryFee = deliveryType === "delivery" ? 250 : 0;
-
   const tax = Math.round(subtotal * 0.08);
-
   const total = subtotal + deliveryFee + tax;
+  const itemCount = cart.reduce((n, item) => n + getQuantity(item), 0);
 
-  // UPDATE CUSTOMER
   const updateCustomer = (field, value) => {
-    setCustomer((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+    setCustomer((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const finishOrder = (order) => {
+    localStorage.removeItem("brewHavenCart");
+    setOrderNumber(order.orderId || order._id);
+    setOrderPlaced(true);
+    setCart([]);
   };
 
   // PLACE ORDER
-  const handlePlaceOrder = (e) => {
+  const handlePlaceOrder = async (e) => {
     e.preventDefault();
 
     if (!user) {
-      navigate("/login", {
-        state: { from: "/checkout" },
-      });
+      navigate("/login", { state: { from: "/checkout" } });
       return;
     }
 
@@ -105,115 +122,135 @@ function Checkout() {
       return;
     }
 
-    const newOrderNumber =
-      "BH" + Date.now().toString().slice(-7);
+    if (paymentMethod === "online" && paymentConfigLoading) {
+      setOrderError("Please wait while PayHere availability is checked.");
+      return;
+    }
 
-    const orderCustomer = {
-      ...customer,
-      name: customer.name || user.name || "",
-      email: user.email || customer.email,
-    };
+    if (paymentMethod === "online" && !onlinePaymentAvailable) {
+      setOrderError(
+        paymentConfigError
+          ? `Unable to check PayHere availability: ${paymentConfigError}`
+          : paymentSetupMessage ||
+            "PayHere sandbox is not configured yet. Ask an admin to configure it in Payment Settings."
+      );
+      return;
+    }
 
-    const newOrder = {
-      id: newOrderNumber,
-      orderNumber: newOrderNumber,
-
-      name: orderCustomer.name,
-      email: orderCustomer.email,
-      phone: orderCustomer.phone,
-      customer: orderCustomer,
-
-      deliveryType,
+    const orderDetails = {
+      items: cart.map((item) => ({
+        productId: item.productId,
+        quantity: getQuantity(item),
+        customization: item.customization || {},
+        instructions: item.instructions || "",
+      })),
+      fulfillment: deliveryType,
       paymentMethod,
-      items: cart,
-
-      currency: "LKR",
-
-      subtotal: subtotal,
-      deliveryFee: deliveryFee,
-      tax: tax,
-      total: total,
-
-      status: "Pending",
-      createdAt: new Date().toISOString(),
+      customerName: customer.name.trim(),
+      customerEmail: customer.email.trim(),
+      phone: customer.phone,
+      deliveryAddress: customer.address,
+      deliveryCity: customer.city,
+      billingAddress:
+        deliveryType === "delivery" ? customer.address : billingDetails.address,
+      billingCity:
+        deliveryType === "delivery" ? customer.city : billingDetails.city,
+      customerNote: customer.instructions,
     };
 
     try {
-      const existingOrders = JSON.parse(
-        localStorage.getItem("brewHavenOrders") || "[]"
-      );
+      setSavingOrder(true);
+      setOrderError("");
+      if (paymentMethod === "online") {
+        let onlineOrderId = pendingPaymentOrderId;
+        if (!onlineOrderId) {
+          const data = await apiRequest("/orders", {
+            method: "POST",
+            token: localStorage.getItem("brewHavenToken"),
+            body: JSON.stringify(orderDetails),
+          });
+          onlineOrderId = data.order._id;
+          setPendingPaymentOrderId(onlineOrderId);
+        }
 
-      if (!Array.isArray(existingOrders)) {
-        throw new Error("Invalid order storage");
+        const checkout = await apiRequest(
+          `/orders/${onlineOrderId}/payhere-checkout`,
+          {
+            method: "POST",
+            token: localStorage.getItem("brewHavenToken"),
+          }
+        );
+        setPayhereCheckout(checkout.payment);
+        setPendingPaymentOrderId("");
+      } else {
+        const data = await apiRequest("/orders", {
+          method: "POST",
+          token: localStorage.getItem("brewHavenToken"),
+          body: JSON.stringify(orderDetails),
+        });
+        finishOrder(data.order);
       }
-
-      localStorage.setItem(
-        "brewHavenOrders",
-        JSON.stringify([...existingOrders, newOrder])
-      );
-
-      localStorage.removeItem("brewHavenCart");
-
-      setOrderNumber(newOrderNumber);
-      setOrderPlaced(true);
-      setCart([]);
-
     } catch (error) {
-      console.error("Error saving order:", error);
-      alert("Unable to save your order. Please try again.");
+      setOrderError(error.message);
+    } finally {
+      setSavingOrder(false);
     }
   };
+
+  if (payhereCheckout) {
+    return (
+      <div className="cx-page cx-center">
+        <div className="cx-result cx-result-dark">
+          <div className="cx-result-icon">↗</div>
+          <span className="cx-eyebrow">BREW HAVEN · PAYHERE SANDBOX</span>
+          <h1>Connecting to <em>PayHere</em></h1>
+          <p>
+            You are being securely redirected to PayHere to complete your payment.
+            If the redirect does not start, use the button below.
+          </p>
+          <form
+            ref={payhereForm}
+            action={payhereCheckout.gatewayUrl}
+            method="POST"
+            className="cx-result-actions"
+          >
+            {Object.entries(payhereCheckout.fields).map(([name, value]) => (
+              <input key={name} type="hidden" name={name} value={value} />
+            ))}
+            <button type="submit" className="cx-btn solid">CONTINUE TO PAYHERE</button>
+          </form>
+        </div>
+      </div>
+    );
+  }
 
   // ORDER SUCCESS
   if (orderPlaced) {
     return (
-      <div className="checkout-page">
-
-        <div className="checkout-success">
-
-          <div className="checkout-success-icon">✓</div>
-
-          <span className="checkout-eyebrow">
-            THANK YOU FOR CHOOSING BREW HAVEN
-          </span>
-
-          <h1>Your Order Is Confirmed!</h1>
-
+      <div className="cx-page cx-center">
+        <div className="cx-result cx-result-dark">
+          <div className="cx-result-icon">✓</div>
+          <span className="cx-eyebrow">THANK YOU FOR CHOOSING BREW HAVEN</span>
+          <h1>Order <em>received!</em></h1>
           <p>
-            Thank you for your order. We're getting your
-            favourite coffee and treats ready.
+            Thank you for your order. Our team has received it and will prepare
+            your favourite coffee and treats.
           </p>
 
-          <div className="checkout-order-number">
+          <div className="cx-order-number">
             <span>YOUR ORDER NUMBER</span>
             <strong>{orderNumber}</strong>
           </div>
 
-          <p className="checkout-success-note">
-            Please save your order number for future reference.
-          </p>
+          <p className="cx-small">Please save your order number for future reference.</p>
 
-          <div className="checkout-success-actions">
-
-            <button
-              type="button"
-              className="checkout-primary-button"
-              onClick={() => navigate("/dashboard")}
-            >
+          <div className="cx-result-actions">
+            <button type="button" className="cx-btn solid" onClick={() => navigate("/dashboard")}>
               VIEW MY DASHBOARD →
             </button>
-
-            <Link
-              to="/menu"
-              className="checkout-secondary-button"
-            >
-              CONTINUE SHOPPING
-            </Link>
-
+            <Link to="/menu" className="cx-btn ghost">CONTINUE SHOPPING</Link>
           </div>
-
         </div>
-
       </div>
     );
   }
@@ -221,331 +258,183 @@ function Checkout() {
   // EMPTY CART
   if (cart.length === 0) {
     return (
-      <div className="checkout-page">
-
-        <div className="checkout-empty">
-
-          <span>☕</span>
-
-          <h1>Your Cart Is Empty</h1>
-
-          <p>
-            Looks like you haven't added anything to your
-            coffee collection yet.
-          </p>
-
-          <Link
-            to="/menu"
-            className="checkout-primary-button"
-          >
-            EXPLORE OUR MENU
-          </Link>
-
+      <div className="cx-page cx-center">
+        <div className="cx-result">
+          <div className="cx-result-icon">☕</div>
+          <h1>Your cart is <em>empty</em></h1>
+          <p>Looks like you haven't added anything to your coffee collection yet.</p>
+          <Link to="/menu" className="cx-btn solid">EXPLORE OUR MENU</Link>
         </div>
-
       </div>
     );
   }
 
   return (
-    <div className="checkout-page">
+    <div className="cx-page">
 
-      {/* ANNOUNCEMENT */}
-      <div className="checkout-announcement">
-        FRESHLY BREWED. BEAUTIFULLY DELIVERED.
-      </div>
+      {/* ================= HERO ================= */}
+      <section className="cx-hero">
+        <div className="cx-hero-bg"></div>
 
-      {/* HEADER */}
-      <header className="checkout-header">
-
-        <Link to="/" className="checkout-brand">
-
-          <span className="checkout-brand-icon">B.</span>
-
-          <span>
-            BREW HAVEN
-            <small>COFFEE HOUSE</small>
-          </span>
-
-        </Link>
-
-        <nav className="checkout-nav">
-          <Link to="/">Home</Link>
-          <Link to="/menu">Menu</Link>
-          <Link to="/reservation">Reservations</Link>
-        </nav>
-
-        <Link to="/cart" className="checkout-cart-link">
-          ← BACK TO CART
-        </Link>
-
-      </header>
-
-      {/* HERO */}
-      <section className="checkout-hero">
-
-        <div>
-
-          <span className="checkout-eyebrow">
-            ALMOST THERE
-          </span>
-
-          <h1>Complete Your Order.</h1>
-
-          <p>
-            A few details, and your favourite Brew Haven
-            moments will be on their way.
-          </p>
-
-          <div className="checkout-breadcrumb">
-            <Link to="/menu">Menu</Link>
-            <span> / </span>
-            <Link to="/cart">Cart</Link>
-            <span> / </span>
-            <strong>Checkout</strong>
+        <div className="cx-hero-in">
+          <div className="cx-hero-text">
+            <span className="cx-eyebrow">ALMOST THERE</span>
+            <h1>Almost <em>yours,</em></h1>
+            <p>A few details and your favourites are on their way.</p>
           </div>
 
+          {/* cute glass quote in the open corner */}
+          <div className="cx-quote">
+            <span className="cx-quote-mark">❝</span>
+            <p>Sip slow, smile more.</p>
+            <small>☕ BREW HAVEN</small>
+          </div>
         </div>
-
       </section>
 
-      {/* MAIN CHECKOUT */}
-      <main className="checkout-container">
+      {/* ================= MAIN : IMAGES | DETAILS | SUMMARY ================= */}
+      <main className="cx-main">
 
-        <form
-          className="checkout-form"
-          onSubmit={handlePlaceOrder}
-        >
+        {/* LEFT : photos */}
+        <aside className="cx-side">
+          <div className="cx-photo">
+            <img
+              src="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=600"
+              alt="Fresh croissant"
+              loading="lazy"
+            />
+            <span className="cx-chip">🥐 Fresh Bakes</span>
+          </div>
 
-          {/* DELIVERY METHOD */}
-          <section className="checkout-section">
+          <div className="cx-photo">
+            <img
+              src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600"
+              alt="Signature latte"
+              loading="lazy"
+            />
+            <span className="cx-chip">☕ Signature Brews</span>
+          </div>
+        </aside>
 
-            <div className="checkout-section-heading">
+        {/* CENTER : details */}
+        <form id="checkout-form" className="cx-form" onSubmit={handlePlaceOrder}>
 
-              <span>01</span>
+          <div className="cx-form-head">
+            <h2>Your details</h2>
+            <p>{itemCount} {itemCount === 1 ? "item" : "items"} · almost done</p>
+          </div>
 
-              <div>
-                <h2>Delivery Method</h2>
-                <p>How would you like to receive your order?</p>
+          {/* delivery + payment side by side */}
+          <div className="cx-choices">
+
+            <div className="cx-group">
+              <span className="cx-label">DELIVERY</span>
+              <div className="cx-pills">
+                <button
+                  type="button"
+                  className={`cx-pill ${deliveryType === "delivery" ? "on" : ""}`}
+                  onClick={() => setDeliveryType("delivery")}
+                >
+                  🚗 Delivery
+                </button>
+                <button
+                  type="button"
+                  className={`cx-pill ${deliveryType === "pickup" ? "on" : ""}`}
+                  onClick={() => setDeliveryType("pickup")}
+                >
+                  🛍️ Pickup
+                </button>
               </div>
-
             </div>
 
-            <div className="checkout-methods">
-
-              <button
-                type="button"
-                className={`checkout-method ${
-                  deliveryType === "delivery" ? "active" : ""
-                }`}
-                onClick={() => setDeliveryType("delivery")}
-              >
-
-                <span className="checkout-method-icon">🚗</span>
-
-                <span className="checkout-method-text">
-                  <strong>Home Delivery</strong>
-                  <small>Delivered to your doorstep</small>
-                </span>
-
-                <span className="checkout-radio">
-                  {deliveryType === "delivery" ? "●" : "○"}
-                </span>
-
-              </button>
-
-              <button
-                type="button"
-                className={`checkout-method ${
-                  deliveryType === "pickup" ? "active" : ""
-                }`}
-                onClick={() => setDeliveryType("pickup")}
-              >
-
-                <span className="checkout-method-icon">🛍️</span>
-
-                <span className="checkout-method-text">
-                  <strong>Store Pickup</strong>
-                  <small>Collect from Brew Haven</small>
-                </span>
-
-                <span className="checkout-radio">
-                  {deliveryType === "pickup" ? "●" : "○"}
-                </span>
-
-              </button>
-
-            </div>
-
-          </section>
-
-          {/* CUSTOMER INFORMATION */}
-          <section className="checkout-section">
-
-            <div className="checkout-section-heading">
-
-              <span>02</span>
-
-              <div>
-                <h2>Your Information</h2>
-                <p>Your contact details.</p>
-              </div>
-
-            </div>
-
-            <div className="checkout-input-grid">
-
-              <label>
-                Full Name *
-
-                <input
-                  type="text"
-                  required
-                  value={customer.name}
-                  onChange={(e) =>
-                    updateCustomer("name", e.target.value)
-                  }
-                  placeholder="Your full name"
-                />
-
-              </label>
-
-              <label>
-                Email Address *
-
-                <input
-                  type="email"
-                  required
-                  value={customer.email}
-                  onChange={(e) =>
-                    updateCustomer("email", e.target.value)
-                  }
-                  placeholder="you@example.com"
-                />
-
-              </label>
-
-              <label>
-                Phone Number *
-
-                <input
-                  type="tel"
-                  required
-                  value={customer.phone}
-                  onChange={(e) =>
-                    updateCustomer("phone", e.target.value)
-                  }
-                  placeholder="Your phone number"
-                />
-
-              </label>
-
-            </div>
-
-          </section>
-
-          {/* DELIVERY ADDRESS */}
-          {deliveryType === "delivery" && (
-
-            <section className="checkout-section">
-
-              <div className="checkout-section-heading">
-
-                <span>03</span>
-
-                <div>
-                  <h2>Delivery Address</h2>
-                  <p>Where should we deliver?</p>
-                </div>
-
-              </div>
-
-              <div className="checkout-input-grid">
-
-                <label className="checkout-full-width">
-                  Street Address *
-
-                  <input
-                    type="text"
-                    required
-                    value={customer.address}
-                    onChange={(e) =>
-                      updateCustomer("address", e.target.value)
-                    }
-                    placeholder="House number, street name"
-                  />
-
+            <div className="cx-group">
+              <span className="cx-label">PAYMENT METHOD</span>
+              <div className="cx-pills">
+                <label className={`cx-pill ${paymentMethod === "cash" ? "on" : ""} ${pendingPaymentOrderId ? "disabled" : ""}`}>
+                  <input type="radio" name="payment" value="cash"
+                    disabled={Boolean(pendingPaymentOrderId)}
+                    checked={paymentMethod === "cash"} onChange={() => setPaymentMethod("cash")} />
+                  💵 Cash
                 </label>
+                <label className={`cx-pill ${paymentMethod === "card" ? "on" : ""} ${pendingPaymentOrderId ? "disabled" : ""}`}>
+                  <input type="radio" name="payment" value="card"
+                    disabled={Boolean(pendingPaymentOrderId)}
+                    checked={paymentMethod === "card"} onChange={() => setPaymentMethod("card")} />
+                  💳 Card at café
+                </label>
+                <label className={`cx-pill ${paymentMethod === "online" ? "on" : ""}`}>
+                  <input type="radio" name="payment" value="online"
+                    checked={paymentMethod === "online"} onChange={() => setPaymentMethod("online")} />
+                  🌐 PayHere
+                </label>
+              </div>
+              {paymentConfigLoading ? (
+                <p className="cx-note">Checking PayHere availability...</p>
+              ) : paymentConfigError ? (
+                <p className="cx-note" role="alert">Unable to check PayHere availability.</p>
+              ) : !onlinePaymentAvailable ? (
+                <p className="cx-note">{paymentSetupMessage}</p>
+              ) : (
+                <p className="cx-note">Secure payment through PayHere sandbox.</p>
+              )}
+            </div>
 
-                <label>
+          </div>
+
+          {/* fields */}
+          <div className="cx-grid">
+
+            <label className="c3">
+              Full Name *
+              <input type="text" required value={customer.name}
+                onChange={(e) => updateCustomer("name", e.target.value)}
+                placeholder="Your full name" />
+            </label>
+
+            <label className="c3">
+              Phone *
+              <input type="tel" required value={customer.phone}
+                onChange={(e) => updateCustomer("phone", e.target.value)}
+                placeholder="Your phone number" />
+            </label>
+
+            <label className="c3">
+              Email *
+              <input type="email" required value={customer.email}
+                onChange={(e) => updateCustomer("email", e.target.value)}
+                placeholder="you@example.com" />
+            </label>
+
+            {deliveryType === "delivery" ? (
+              <>
+                <label className="c3">
                   City *
-
-                  <input
-                    type="text"
-                    required
-                    value={customer.city}
-                    onChange={(e) =>
-                      updateCustomer("city", e.target.value)
-                    }
-                    placeholder="Your city"
-                  />
-
+                  <input type="text" required value={customer.city}
+                    onChange={(e) => updateCustomer("city", e.target.value)}
+                    placeholder="Your city" />
                 </label>
 
-                <label>
+                <label className="c4">
+                  Street Address *
+                  <input type="text" required value={customer.address}
+                    onChange={(e) => updateCustomer("address", e.target.value)}
+                    placeholder="House number, street name" />
+                </label>
+
+                <label className="c2">
                   Postal Code
-
-                  <input
-                    type="text"
-                    value={customer.postalCode}
-                    onChange={(e) =>
-                      updateCustomer("postalCode", e.target.value)
-                    }
-                    placeholder="Postal code"
-                  />
-
+                  <input type="text" value={customer.postalCode}
+                    onChange={(e) => updateCustomer("postalCode", e.target.value)}
+                    placeholder="Code" />
                 </label>
-
-              </div>
-
-            </section>
-
-          )}
-
-          {/* PICKUP DETAILS */}
-          {deliveryType === "pickup" && (
-
-            <section className="checkout-section">
-
-              <div className="checkout-section-heading">
-
-                <span>03</span>
-
-                <div>
-                  <h2>Pickup Details</h2>
-                  <p>Choose your collection time.</p>
-                </div>
-
-              </div>
-
-              <div className="checkout-pickup-box">
-
-                <div>
-                  <h3>Brew Haven Coffee House</h3>
-                  <p>Collect your order from our café counter.</p>
-                </div>
-
-                <label>
-                  Preferred Pickup Time *
-
-                  <select
-                    required
-                    value={customer.pickupTime}
-                    onChange={(e) =>
-                      updateCustomer("pickupTime", e.target.value)
-                    }
-                  >
-                    <option value="">Choose pickup time</option>
+              </>
+            ) : (
+              <>
+                <label className="c3">
+                  Pickup Time *
+                  <select required value={customer.pickupTime}
+                    onChange={(e) => updateCustomer("pickupTime", e.target.value)}>
+                    <option value="">Choose time</option>
                     <option>10:00 AM</option>
                     <option>11:00 AM</option>
                     <option>12:00 PM</option>
@@ -558,294 +447,110 @@ function Checkout() {
                     <option>7:00 PM</option>
                     <option>8:00 PM</option>
                   </select>
-
                 </label>
+                {paymentMethod === "online" && (
+                  <>
+                    <label className="c3">
+                      Billing City *
+                      <input type="text" required value={billingDetails.city}
+                        onChange={(e) => setBillingDetails((prev) => ({ ...prev, city: e.target.value }))}
+                        placeholder="Your billing city" />
+                    </label>
+                    <label className="c6">
+                      Billing Address *
+                      <input type="text" required value={billingDetails.address}
+                        onChange={(e) => setBillingDetails((prev) => ({ ...prev, address: e.target.value }))}
+                        placeholder="Your billing address" />
+                    </label>
+                  </>
+                )}
+              </>
+            )}
 
-              </div>
-
-            </section>
-
-          )}
-
-          {/* SPECIAL INSTRUCTIONS */}
-          <section className="checkout-section">
-
-            <div className="checkout-section-heading">
-
-              <span>04</span>
-
-              <div>
-                <h2>Special Instructions</h2>
-                <p>Anything our café team should know?</p>
-              </div>
-
-            </div>
-
-            <label>
-              Additional Notes
-
-              <textarea
-                value={customer.instructions}
-                onChange={(e) =>
-                  updateCustomer("instructions", e.target.value)
-                }
-                placeholder="Any special requests? Let us know..."
-              />
-
+            <label className="c6">
+              Note for our café team
+              <textarea value={customer.instructions}
+                onChange={(e) => updateCustomer("instructions", e.target.value)}
+                placeholder="Any special requests? Let us know..." />
             </label>
 
-          </section>
+          </div>
 
-          {/* PAYMENT */}
-          <section className="checkout-section checkout-payment-section">
-
-            <div className="checkout-section-heading">
-
-              <span>05</span>
-
-              <div>
-                <h2>Payment Method</h2>
-                <p>Choose how you would like to pay.</p>
-              </div>
-
-            </div>
-
-            <div className="checkout-payment-options">
-
-              <label
-                className={`checkout-payment ${
-                  paymentMethod === "cash" ? "active" : ""
-                }`}
-              >
-
-                <input
-                  type="radio"
-                  name="payment"
-                  value="cash"
-                  checked={paymentMethod === "cash"}
-                  onChange={() => setPaymentMethod("cash")}
-                />
-
-                <span>💵</span>
-
-                <div>
-                  <strong>Cash</strong>
-                  <small>Pay on delivery / pickup</small>
-                </div>
-
-              </label>
-
-              <label
-                className={`checkout-payment ${
-                  paymentMethod === "card" ? "active" : ""
-                }`}
-              >
-
-                <input
-                  type="radio"
-                  name="payment"
-                  value="card"
-                  checked={paymentMethod === "card"}
-                  onChange={() => setPaymentMethod("card")}
-                />
-
-                <span>💳</span>
-
-                <div>
-                  <strong>Card</strong>
-                  <small>Demo selection</small>
-                </div>
-
-              </label>
-
-              <label
-                className={`checkout-payment ${
-                  paymentMethod === "online" ? "active" : ""
-                }`}
-              >
-
-                <input
-                  type="radio"
-                  name="payment"
-                  value="online"
-                  checked={paymentMethod === "online"}
-                  onChange={() => setPaymentMethod("online")}
-                />
-
-                <span>🌐</span>
-
-                <div>
-                  <strong>Online</strong>
-                  <small>Demo selection</small>
-                </div>
-
-              </label>
-
-            </div>
-
-            <p className="checkout-payment-note">
-              Card and online payment are demonstration options only.
-              No real payment is processed.
-            </p>
-
-          </section>
-
-          {/* PLACE ORDER */}
-          <button
-            type="submit"
-            className="checkout-place-order"
-          >
-            PLACE YOUR ORDER <span>→</span>
-          </button>
-
-          <p className="checkout-secure-note">
-            ♡ Thank you for supporting Brew Haven.
+          <p className="cx-note">
+            {deliveryType === "pickup"
+              ? "☕ Collect your order from our café counter."
+              : "🚗 We'll deliver it fresh to your doorstep."}
           </p>
+          {orderError && <p className="cx-note" role="alert">{orderError}</p>}
 
         </form>
 
-        {/* ORDER SUMMARY */}
-        <aside className="checkout-summary">
+        {/* RIGHT : summary */}
+        <aside className="cx-summary">
 
-          <div className="checkout-summary-header">
-
-            <span>YOUR SELECTION</span>
+          <div className="cx-summary-head">
+            <span className="cx-eyebrow">YOUR SELECTION</span>
             <h2>Order Summary</h2>
-            <p>{cart.length} item(s) in your order</p>
-
           </div>
 
-          <div className="checkout-summary-items">
-
+          <div className="cx-items">
             {cart.map((item, index) => (
+              <div className="cx-item" key={item.id || index}>
+                <img
+                  src={item.image || FALLBACK_IMG}
+                  alt={item.name || "Café Item"}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = FALLBACK_IMG;
+                  }}
+                />
 
-              <div
-                className="checkout-summary-product"
-                key={item.id || index}
-              >
-
-                <div className="checkout-summary-image">
-
-                  <img
-                    src={
-                      item.image ||
-                      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300"
-                    }
-                    alt={item.name || "Café Item"}
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      e.currentTarget.src =
-                        "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300";
-                    }}
-                  />
-
+                <div className="cx-item-info">
+                  <h4>{item.name || item.productName || "Café Item"}</h4>
+                  <p>
+                    Qty {getQuantity(item)}
+                    {Object.values(item.customization || item.selected || {})
+                      .filter((v) => typeof v === "string" && v)
+                      .slice(0, 2)
+                      .map((v) => ` · ${v}`)}
+                  </p>
                 </div>
 
-                <div className="checkout-summary-product-info">
-
-                  <h4>
-                    {item.name || item.productName || "Café Item"}
-                  </h4>
-
-                  <p>Qty: {getQuantity(item)}</p>
-
-                  {Object.entries(
-                    item.customization || item.selected || {}
-                  ).map(([key, value]) => (
-
-                    <small key={key}>
-                      {key}:{" "}
-                      {typeof value === "object"
-                        ? value?.name || value?.label || JSON.stringify(value)
-                        : String(value)}
-                    </small>
-
-                  ))}
-
-                </div>
-
-                <strong>
-                  {formatPrice(getItemPrice(item))}
-                </strong>
-
+                <strong>{formatPrice(getItemPrice(item))}</strong>
               </div>
-
             ))}
-
           </div>
 
-          {/* PRICE CALCULATION */}
-          <div className="checkout-summary-calculation">
-
+          <div className="cx-calc">
+            <div><span>Subtotal</span><strong>{formatPrice(subtotal)}</strong></div>
             <div>
-              <span>Subtotal</span>
-              <strong>{formatPrice(subtotal)}</strong>
+              <span>Delivery</span>
+              <strong>{deliveryFee === 0 ? "FREE" : formatPrice(deliveryFee)}</strong>
             </div>
+            <div><span>Tax (8%)</span><strong>{formatPrice(tax)}</strong></div>
 
-            <div>
-              <span>Delivery Fee</span>
-
-              <strong>
-                {deliveryFee === 0
-                  ? "FREE"
-                  : formatPrice(deliveryFee)}
-              </strong>
-            </div>
-
-            <div>
-              <span>Estimated Tax (8%)</span>
-              <strong>{formatPrice(tax)}</strong>
-            </div>
-
-            <div className="checkout-total">
+            <div className="cx-total">
               <span>Total</span>
               <strong>{formatPrice(total)}</strong>
             </div>
-
           </div>
 
-          <div className="checkout-summary-message">
+          {/* submits the form in the middle */}
+          <button type="submit" form="checkout-form" className="cx-place" disabled={savingOrder}>
+            {savingOrder
+              ? "CONNECTING TO PAYHERE..."
+              : pendingPaymentOrderId
+                ? <>RETRY PAYHERE CHECKOUT <span>→</span></>
+                : paymentMethod === "online"
+                  ? <>CONTINUE TO PAYHERE <span>→</span></>
+                : <>PLACE ORDER <span>→</span></>}
+          </button>
 
-            <span>☕</span>
-
-            <p>
-              Made with love, freshly prepared and carefully
-              packed just for you.
-            </p>
-
-          </div>
-
-          <Link to="/menu" className="checkout-continue-link">
-            + ADD MORE ITEMS
-          </Link>
+          <Link to="/menu" className="cx-more">+ ADD MORE ITEMS</Link>
 
         </aside>
 
       </main>
-
-      {/* FOOTER */}
-      <footer className="checkout-footer">
-
-        <div className="checkout-footer-content">
-
-          <div>
-            <h2>B. BREW HAVEN</h2>
-            <p>Good coffee. Great company. Always.</p>
-          </div>
-
-          <div className="checkout-footer-links">
-            <Link to="/">Home</Link>
-            <Link to="/menu">Menu</Link>
-            <Link to="/reservation">Reservations</Link>
-          </div>
-
-        </div>
-
-        <div className="checkout-footer-bottom">
-          © 2026 Brew Haven Coffee House. All rights reserved.
-        </div>
-
-      </footer>
 
     </div>
   );

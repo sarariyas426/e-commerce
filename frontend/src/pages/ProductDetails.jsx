@@ -1,510 +1,344 @@
 import React, { useState, useEffect } from "react";
 import { Link, useParams, useLocation } from "react-router-dom";
 import { products } from "./Menu";
+import {
+  apiRequest,
+  getApiOrigin,
+  normalizeProductCategory,
+} from "../api";
 import "./ProductDetails.css";
 
 // ========================================
-// PRICE FORMATTER
+// PRICE FORMATTERS
 // ========================================
 
-const formatPrice = (price) => {
-  return `Rs. ${Math.round(Number(price || 0) * 100).toLocaleString("en-LK")}`;
+const formatPrice = (price) =>
+  `Rs. ${Math.round(Number(price || 0) * 100).toLocaleString("en-LK")}`;
+
+const formatRupees = (price) =>
+  `Rs. ${Math.round(Number(price || 0)).toLocaleString("en-LK")}`;
+
+const CHOCO_COOKIE_FEATURE = {
+  title: "Baked to Delight.",
+  badge: "CHOCO CHUNK COOKIE",
+  tagline:
+    "Warm double-chocolate chunk cookies baked golden every morning with rich melted cocoa and roasted nibs.",
+  image:
+    "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=1200",
+  offerTag: "20% OFF COMBO",
+  offerTitle: "Sweeten Any Brew or Cookie Box",
+  offerDesc:
+    "Pair your selection with our warm Chocolate Chunk Cookie or enjoy 20% off signature bakery & drink add-ons today.",
+  offerCode: "HAVEN20",
 };
 
-const formatRupees = (price) => {
-  return `Rs. ${Math.round(Number(price || 0)).toLocaleString("en-LK")}`;
-};
+const BEAN_PARTICLES = [
+  { left: "7%", size: "12px", duration: "18s", delay: "-3s" },
+  { left: "19%", size: "16px", duration: "23s", delay: "-11s" },
+  { left: "34%", size: "11px", duration: "20s", delay: "-7s" },
+  { left: "52%", size: "15px", duration: "25s", delay: "-15s" },
+  { left: "68%", size: "12px", duration: "19s", delay: "-5s" },
+  { left: "81%", size: "16px", duration: "24s", delay: "-13s" },
+  { left: "92%", size: "11px", duration: "21s", delay: "-9s" },
+];
 
 // ========================================
-// PRODUCT CUSTOMIZATION OPTIONS
+// CUSTOMIZATION OPTIONS
 // ========================================
 
 const getCustomization = (product) => {
   const category = product.category;
   const name = product.name.toLowerCase();
 
-  // 1. HOT COFFEE
+  const single = (title, key, options) => ({ title, key, options });
+  const multiple = (title, key, options) => ({ title, key, multiple: true, options });
+  const option = (label, price = 0) => ({ label, price });
+
+  // HOT COFFEE
   if (category === "Hot Coffee") {
     return [
-      {
-        title: "01. Choose Your Coffee Size",
-        key: "Size",
-        options: [
-          { label: "Small", price: 0 },
-          { label: "Medium", price: 0.75 },
-          { label: "Large", price: 1.5 }
-        ]
-      },
-      {
-        title: "02. Choose Your Milk",
-        key: "Milk",
-        options: [
-          { label: "Full Cream", price: 0 },
-          { label: "Skimmed", price: 0 },
-          { label: "Oat Milk", price: 0.75 },
-          { label: "Almond Milk", price: 0.75 },
-          { label: "Soy Milk", price: 0.5 }
-        ]
-      },
-      {
-        title: "03. Sweetness Level",
-        key: "Sugar",
-        options: [
-          { label: "No Sugar", price: 0 },
-          { label: "Less Sugar", price: 0 },
-          { label: "Normal", price: 0 },
-          { label: "Extra Sugar", price: 0 }
-        ]
-      },
-      {
-        title: "04. Espresso Shots",
-        key: "Espresso",
-        options: [
-          { label: "1 Shot", price: 0 },
-          { label: "2 Shots", price: 1 },
-          { label: "3 Shots", price: 2 }
-        ]
-      },
-      {
-        title: "05. Extra Toppings",
-        key: "Extras",
-        multiple: true,
-        options: [
-          { label: "Caramel Syrup", price: 0.75 },
-          { label: "Chocolate Syrup", price: 0.75 },
-          { label: "Whipped Cream", price: 1 },
-          { label: "Cinnamon Powder", price: 0.5 }
-        ]
-      }
+      single("Choose Your Coffee Size", "Size", [
+        option("Small"),
+        option("Medium", 0.75),
+        option("Large", 1.5),
+      ]),
+      single("Choose Your Milk", "Milk", [
+        option("Full Cream"),
+        option("Skimmed"),
+        option("Oat Milk", 0.75),
+        option("Almond Milk", 0.75),
+        option("Soy Milk", 0.5),
+      ]),
+      single("Sweetness Level", "Sugar", [
+        option("No Sugar"),
+        option("Less Sugar"),
+        option("Normal"),
+        option("Extra Sugar"),
+      ]),
+      single("Espresso Shots", "Espresso", [
+        option("1 Shot"),
+        option("2 Shots", 1),
+        option("3 Shots", 2),
+      ]),
+      multiple("Extra Toppings", "Extras", [
+        option("Caramel Syrup", 0.75),
+        option("Chocolate Syrup", 0.75),
+        option("Whipped Cream", 1),
+        option("Cinnamon Powder", 0.5),
+      ]),
     ];
   }
 
-  // 2. COLD COFFEE
+  // COLD COFFEE
   if (category === "Cold Coffee") {
     return [
-      {
-        title: "01. Choose Your Cup Size",
-        key: "Size",
-        options: [
-          { label: "Regular", price: 0 },
-          { label: "Large", price: 1 },
-          { label: "Extra Large", price: 1.75 }
-        ]
-      },
-      {
-        title: "02. Choose Your Milk",
-        key: "Milk",
-        options: [
-          { label: "Full Cream", price: 0 },
-          { label: "Oat Milk", price: 0.75 },
-          { label: "Almond Milk", price: 0.75 },
-          { label: "Coconut Milk", price: 0.75 }
-        ]
-      },
-      {
-        title: "03. Ice Level",
-        key: "Ice",
-        options: [
-          { label: "No Ice", price: 0 },
-          { label: "Less Ice", price: 0 },
-          { label: "Regular Ice", price: 0 },
-          { label: "Extra Ice", price: 0 }
-        ]
-      },
-      {
-        title: "04. Sweetness",
-        key: "Sweetness",
-        options: [
-          { label: "No Sugar", price: 0 },
-          { label: "Less Sweet", price: 0 },
-          { label: "Regular", price: 0 },
-          { label: "Extra Sweet", price: 0 }
-        ]
-      },
-      {
-        title: "05. Extra Flavours",
-        key: "Extras",
-        multiple: true,
-        options: [
-          { label: "Vanilla Syrup", price: 0.75 },
-          { label: "Caramel Syrup", price: 0.75 },
-          { label: "Chocolate Sauce", price: 0.75 },
-          { label: "Whipped Cream", price: 1 }
-        ]
-      }
+      single("Choose Your Cup Size", "Size", [
+        option("Regular"),
+        option("Large", 1),
+        option("Extra Large", 1.75),
+      ]),
+      single("Choose Your Milk", "Milk", [
+        option("Full Cream"),
+        option("Oat Milk", 0.75),
+        option("Almond Milk", 0.75),
+        option("Coconut Milk", 0.75),
+      ]),
+      single("Ice Level", "Ice", [
+        option("No Ice"),
+        option("Less Ice"),
+        option("Regular Ice"),
+        option("Extra Ice"),
+      ]),
+      single("Sweetness", "Sweetness", [
+        option("No Sugar"),
+        option("Less Sweet"),
+        option("Regular"),
+        option("Extra Sweet"),
+      ]),
+      multiple("Extra Flavours", "Extras", [
+        option("Vanilla Syrup", 0.75),
+        option("Caramel Syrup", 0.75),
+        option("Chocolate Sauce", 0.75),
+        option("Whipped Cream", 1),
+      ]),
     ];
   }
 
-  // 3. TEA & OTHER DRINKS
+  // TEA AND OTHER DRINKS
   if (category === "Tea & Other Drinks") {
-
     if (/smoothie|milkshake/.test(name)) {
       return [
-        {
-          title: "01. Choose Your Size",
-          key: "Size",
-          options: [
-            { label: "Regular", price: 0 },
-            { label: "Large", price: 1 },
-            { label: "Extra Large", price: 1.75 }
-          ]
-        },
-        {
-          title: "02. Choose Your Base",
-          key: "Base",
-          options: [
-            { label: "Regular Milk", price: 0 },
-            { label: "Almond Milk", price: 0.75 },
-            { label: "Oat Milk", price: 0.75 },
-            { label: "Yogurt", price: 0.5 }
-          ]
-        },
-        {
-          title: "03. Extra Toppings",
-          key: "Extras",
-          multiple: true,
-          options: [
-            { label: "Whipped Cream", price: 1 },
-            { label: "Fresh Fruit", price: 1 },
-            { label: "Chocolate Chips", price: 0.75 }
-          ]
-        }
+        single("Choose Your Size", "Size", [
+          option("Regular"),
+          option("Large", 1),
+          option("Extra Large", 1.75),
+        ]),
+        single("Choose Your Base", "Base", [
+          option("Regular Milk"),
+          option("Almond Milk", 0.75),
+          option("Oat Milk", 0.75),
+          option("Yogurt", 0.5),
+        ]),
+        multiple("Extra Toppings", "Extras", [
+          option("Whipped Cream", 1),
+          option("Fresh Fruit", 1),
+          option("Chocolate Chips", 0.75),
+        ]),
       ];
     }
 
     if (/juice/.test(name)) {
       return [
-        {
-          title: "01. Choose Your Size",
-          key: "Size",
-          options: [
-            { label: "Regular", price: 0 },
-            { label: "Large", price: 1 }
-          ]
-        },
-        {
-          title: "02. Sweetness",
-          key: "Sweetness",
-          options: [
-            { label: "No Added Sugar", price: 0 },
-            { label: "Lightly Sweetened", price: 0 },
-            { label: "Regular Sweet", price: 0 }
-          ]
-        },
-        {
-          title: "03. Add Extras",
-          key: "Extras",
-          multiple: true,
-          options: [
-            { label: "Extra Fruit", price: 1 },
-            { label: "Honey", price: 0.5 },
-            { label: "Ginger", price: 0.5 }
-          ]
-        }
+        single("Choose Your Size", "Size", [option("Regular"), option("Large", 1)]),
+        single("Sweetness", "Sweetness", [
+          option("No Added Sugar"),
+          option("Lightly Sweetened"),
+          option("Regular Sweet"),
+        ]),
+        multiple("Add Extras", "Extras", [
+          option("Extra Fruit", 1),
+          option("Honey", 0.5),
+          option("Ginger", 0.5),
+        ]),
       ];
     }
 
     if (/hot chocolate/.test(name)) {
       return [
-        {
-          title: "01. Choose Your Cup Size",
-          key: "Size",
-          options: [
-            { label: "Small", price: 0 },
-            { label: "Medium", price: 0.75 },
-            { label: "Large", price: 1.5 }
-          ]
-        },
-        {
-          title: "02. Choose Your Milk",
-          key: "Milk",
-          options: [
-            { label: "Full Cream", price: 0 },
-            { label: "Oat Milk", price: 0.75 },
-            { label: "Almond Milk", price: 0.75 }
-          ]
-        },
-        {
-          title: "03. Chocolate Toppings",
-          key: "Extras",
-          multiple: true,
-          options: [
-            { label: "Marshmallows", price: 0.75 },
-            { label: "Whipped Cream", price: 1 },
-            { label: "Chocolate Chips", price: 0.75 }
-          ]
-        }
+        single("Choose Your Cup Size", "Size", [
+          option("Small"),
+          option("Medium", 0.75),
+          option("Large", 1.5),
+        ]),
+        single("Choose Your Milk", "Milk", [
+          option("Full Cream"),
+          option("Oat Milk", 0.75),
+          option("Almond Milk", 0.75),
+        ]),
+        multiple("Chocolate Toppings", "Extras", [
+          option("Marshmallows", 0.75),
+          option("Whipped Cream", 1),
+          option("Chocolate Chips", 0.75),
+        ]),
       ];
     }
 
     return [
-      {
-        title: "01. Choose Your Cup Size",
-        key: "Size",
-        options: [
-          { label: "Small", price: 0 },
-          { label: "Medium", price: 0.75 },
-          { label: "Large", price: 1.5 }
-        ]
-      },
-      {
-        title: "02. Tea Strength",
-        key: "Strength",
-        options: [
-          { label: "Light", price: 0 },
-          { label: "Regular", price: 0 },
-          { label: "Strong", price: 0 }
-        ]
-      },
-      {
-        title: "03. Sweetness",
-        key: "Sweetness",
-        options: [
-          { label: "No Sugar", price: 0 },
-          { label: "Less Sugar", price: 0 },
-          { label: "Normal", price: 0 },
-          { label: "Extra Sugar", price: 0 }
-        ]
-      },
-      {
-        title: "04. Add Extras",
-        key: "Extras",
-        multiple: true,
-        options: [
-          { label: "Honey", price: 0.5 },
-          { label: "Fresh Lemon", price: 0.5 },
-          { label: "Ginger", price: 0.5 }
-        ]
-      }
+      single("Choose Your Cup Size", "Size", [
+        option("Small"),
+        option("Medium", 0.75),
+        option("Large", 1.5),
+      ]),
+      single("Tea Strength", "Strength", [
+        option("Light"),
+        option("Regular"),
+        option("Strong"),
+      ]),
+      single("Sweetness", "Sweetness", [
+        option("No Sugar"),
+        option("Less Sugar"),
+        option("Normal"),
+        option("Extra Sugar"),
+      ]),
+      multiple("Add Extras", "Extras", [
+        option("Honey", 0.5),
+        option("Fresh Lemon", 0.5),
+        option("Ginger", 0.5),
+      ]),
     ];
   }
 
-  // 4. BAKERY
+  // BAKERY
   if (category === "Bakery") {
-
     if (/croissant/.test(name)) {
       return [
-        {
-          title: "01. Choose Your Filling",
-          key: "Filling",
-          options: [
-            { label: "Plain", price: 0 },
-            { label: "Chocolate", price: 0.75 },
-            { label: "Almond Cream", price: 1 },
-            { label: "Vanilla Cream", price: 0.75 }
-          ]
-        },
-        {
-          title: "02. Add Something Extra",
-          key: "Extras",
-          multiple: true,
-          options: [
-            { label: "Extra Butter", price: 0.5 },
-            { label: "Strawberry Jam", price: 0.5 },
-            { label: "Whipped Cream", price: 0.75 }
-          ]
-        }
+        single("Choose Your Filling", "Filling", [
+          option("Plain"),
+          option("Chocolate", 0.75),
+          option("Almond Cream", 1),
+          option("Vanilla Cream", 0.75),
+        ]),
+        multiple("Add Something Extra", "Extras", [
+          option("Extra Butter", 0.5),
+          option("Strawberry Jam", 0.5),
+          option("Whipped Cream", 0.75),
+        ]),
       ];
     }
 
-    if (/muffin|brownie/.test(name)) {
+    if (/muffin|brownie|cookie/.test(name)) {
       return [
-        {
-          title: "01. Choose Your Serving",
-          key: "Serving",
-          options: [
-            { label: "Regular", price: 0 },
-            { label: "Large", price: 1 }
-          ]
-        },
-        {
-          title: "02. Add Toppings",
-          key: "Extras",
-          multiple: true,
-          options: [
-            { label: "Extra Chocolate Chips", price: 0.75 },
-            { label: "Vanilla Cream", price: 0.75 },
-            { label: "Ice Cream", price: 1.5 }
-          ]
-        }
+        single("Choose Your Serving", "Serving", [option("Regular"), option("Large", 1)]),
+        multiple("Add Toppings", "Extras", [
+          option("Extra Chocolate Chips", 0.75),
+          option("Vanilla Cream", 0.75),
+          option("Ice Cream", 1.5),
+        ]),
       ];
     }
 
     return [
-      {
-        title: "01. Choose Your Preparation",
-        key: "Preparation",
-        options: [
-          { label: "Regular", price: 0 },
-          { label: "Lightly Toasted", price: 0 },
-          { label: "Extra Toasted", price: 0 }
-        ]
-      },
-      {
-        title: "02. Add Extras",
-        key: "Extras",
-        multiple: true,
-        options: [
-          { label: "Butter", price: 0.5 },
-          { label: "Strawberry Jam", price: 0.5 },
-          { label: "Cream Cheese", price: 0.75 },
-          { label: "Honey", price: 0.5 }
-        ]
-      }
+      single("Choose Your Preparation", "Preparation", [
+        option("Regular"),
+        option("Lightly Toasted"),
+        option("Extra Toasted"),
+      ]),
+      multiple("Add Extras", "Extras", [
+        option("Butter", 0.5),
+        option("Strawberry Jam", 0.5),
+        option("Cream Cheese", 0.75),
+        option("Honey", 0.5),
+      ]),
     ];
   }
 
-  // 5. DESSERTS
+  // DESSERTS
   if (category === "Desserts") {
     return [
-      {
-        title: "01. Choose Your Serving Size",
-        key: "Serving",
-        options: [
-          { label: "Regular Slice", price: 0 },
-          { label: "Large Slice", price: 1.5 },
-          { label: "Double Portion", price: 3 }
-        ]
-      },
-      {
-        title: "02. Ice Cream",
-        key: "IceCream",
-        options: [
-          { label: "No Ice Cream", price: 0 },
-          { label: "Vanilla Ice Cream", price: 1.5 },
-          { label: "Chocolate Ice Cream", price: 1.5 },
-          { label: "Strawberry Ice Cream", price: 1.5 }
-        ]
-      },
-      {
-        title: "03. Dessert Extras",
-        key: "Extras",
-        multiple: true,
-        options: [
-          { label: "Chocolate Sauce", price: 0.75 },
-          { label: "Caramel Sauce", price: 0.75 },
-          { label: "Extra Cream", price: 1 },
-          { label: "Fresh Strawberries", price: 1 }
-        ]
-      }
+      single("Choose Your Serving Size", "Serving", [
+        option("Regular Slice"),
+        option("Large Slice", 1.5),
+        option("Double Portion", 3),
+      ]),
+      single("Ice Cream", "IceCream", [
+        option("No Ice Cream"),
+        option("Vanilla Ice Cream", 1.5),
+        option("Chocolate Ice Cream", 1.5),
+        option("Strawberry Ice Cream", 1.5),
+      ]),
+      multiple("Dessert Extras", "Extras", [
+        option("Chocolate Sauce", 0.75),
+        option("Caramel Sauce", 0.75),
+        option("Extra Cream", 1),
+        option("Fresh Strawberries", 1),
+      ]),
     ];
   }
 
-  // 6. FOOD & SNACKS
+  // FOOD AND SNACKS
   if (category === "Food & Snacks") {
-
     if (/fries/.test(name)) {
       return [
-        {
-          title: "01. Choose Your Portion",
-          key: "Portion",
-          options: [
-            { label: "Regular", price: 0 },
-            { label: "Large", price: 1.5 }
-          ]
-        },
-        {
-          title: "02. Seasoning",
-          key: "Seasoning",
-          options: [
-            { label: "Classic Salt", price: 0 },
-            { label: "Spicy", price: 0.5 },
-            { label: "Cheese Seasoning", price: 0.75 }
-          ]
-        },
-        {
-          title: "03. Dipping Sauces",
-          key: "Extras",
-          multiple: true,
-          options: [
-            { label: "Mayonnaise", price: 0.5 },
-            { label: "BBQ Sauce", price: 0.5 },
-            { label: "Cheese Dip", price: 0.75 }
-          ]
-        }
+        single("Choose Your Portion", "Portion", [option("Regular"), option("Large", 1.5)]),
+        single("Seasoning", "Seasoning", [
+          option("Classic Salt"),
+          option("Spicy", 0.5),
+          option("Cheese Seasoning", 0.75),
+        ]),
+        multiple("Dipping Sauces", "Extras", [
+          option("Mayonnaise", 0.5),
+          option("BBQ Sauce", 0.5),
+          option("Cheese Dip", 0.75),
+        ]),
       ];
     }
 
     if (/salad/.test(name)) {
       return [
-        {
-          title: "01. Choose Your Salad Size",
-          key: "Size",
-          options: [
-            { label: "Regular", price: 0 },
-            { label: "Large", price: 1.5 }
-          ]
-        },
-        {
-          title: "02. Dressing",
-          key: "Dressing",
-          options: [
-            { label: "Caesar", price: 0 },
-            { label: "Ranch", price: 0 },
-            { label: "Honey Mustard", price: 0 },
-            { label: "Olive Oil", price: 0 }
-          ]
-        },
-        {
-          title: "03. Add Extras",
-          key: "Extras",
-          multiple: true,
-          options: [
-            { label: "Extra Chicken", price: 2 },
-            { label: "Avocado", price: 1.5 },
-            { label: "Extra Cheese", price: 1 }
-          ]
-        }
+        single("Choose Your Salad Size", "Size", [option("Regular"), option("Large", 1.5)]),
+        single("Dressing", "Dressing", [
+          option("Caesar"),
+          option("Ranch"),
+          option("Honey Mustard"),
+          option("Olive Oil"),
+        ]),
+        multiple("Add Extras", "Extras", [
+          option("Extra Chicken", 2),
+          option("Avocado", 1.5),
+          option("Extra Cheese", 1),
+        ]),
       ];
     }
 
     return [
-      {
-        title: "01. Choose Your Bread",
-        key: "Bread",
-        options: [
-          { label: "White Bread", price: 0 },
-          { label: "Whole Wheat", price: 0 },
-          { label: "Sourdough", price: 0.75 },
-          { label: "Multigrain", price: 0.75 }
-        ]
-      },
-      {
-        title: "02. Choose Your Cheese",
-        key: "Cheese",
-        options: [
-          { label: "No Cheese", price: 0 },
-          { label: "Cheddar", price: 0.75 },
-          { label: "Mozzarella", price: 0.75 },
-          { label: "Extra Cheese", price: 1.5 }
-        ]
-      },
-      {
-        title: "03. Preparation",
-        key: "Preparation",
-        options: [
-          { label: "Regular", price: 0 },
-          { label: "Lightly Toasted", price: 0 },
-          { label: "Extra Toasted", price: 0 }
-        ]
-      },
-      {
-        title: "04. Add Extras",
-        key: "Extras",
-        multiple: true,
-        options: [
-          { label: "Extra Chicken", price: 2 },
-          { label: "Extra Vegetables", price: 0.75 },
-          { label: "Avocado", price: 1.5 },
-          { label: "Extra Sauce", price: 0.5 }
-        ]
-      }
+      single("Choose Your Bread", "Bread", [
+        option("White Bread"),
+        option("Whole Wheat"),
+        option("Sourdough", 0.75),
+        option("Multigrain", 0.75),
+      ]),
+      single("Choose Your Cheese", "Cheese", [
+        option("No Cheese"),
+        option("Cheddar", 0.75),
+        option("Mozzarella", 0.75),
+        option("Extra Cheese", 1.5),
+      ]),
+      single("Preparation", "Preparation", [
+        option("Regular"),
+        option("Lightly Toasted"),
+        option("Extra Toasted"),
+      ]),
+      multiple("Add Extras", "Extras", [
+        option("Extra Chicken", 2),
+        option("Extra Vegetables", 0.75),
+        option("Avocado", 1.5),
+        option("Extra Sauce", 0.5),
+      ]),
     ];
   }
 
   return [];
 };
-
 
 // ========================================
 // PRODUCT DETAILS COMPONENT
@@ -513,10 +347,63 @@ const getCustomization = (product) => {
 function ProductDetails() {
   const { id } = useParams();
   const location = useLocation();
+  const routeProduct = location.state?.product;
+  const legacyProduct = products.find((item) => String(item.id) === String(id));
+  const [remoteProduct, setRemoteProduct] = useState(null);
+  const [productLoadError, setProductLoadError] = useState("");
+
+  useEffect(() => {
+    if (routeProduct && String(routeProduct._id || routeProduct.id) === id) {
+      setRemoteProduct(routeProduct);
+      setProductLoadError("");
+      return;
+    }
+
+    if (legacyProduct) {
+      setRemoteProduct(null);
+      setProductLoadError("");
+      return;
+    }
+
+    let active = true;
+    apiRequest("/products")
+      .then((data) => {
+        const found = (data.products || []).find(
+          (item) => String(item._id) === id
+        );
+        if (!found) {
+          throw new Error("This menu item is no longer available.");
+        }
+        if (active) {
+          setRemoteProduct({
+            ...found,
+            id: found._id,
+            category: normalizeProductCategory(found.category),
+            image: found.image?.startsWith("/")
+              ? `${getApiOrigin()}${found.image}`
+              : found.image,
+          });
+          setProductLoadError("");
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setRemoteProduct(null);
+          setProductLoadError(error.message);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [id, routeProduct, legacyProduct]);
 
   const product =
-    location.state?.product ||
-    products.find((item) => String(item.id) === String(id));
+    routeProduct && String(routeProduct._id || routeProduct.id) === id
+      ? routeProduct
+      : remoteProduct && String(remoteProduct._id || remoteProduct.id) === id
+        ? remoteProduct
+        : legacyProduct;
 
   const customization = product ? getCustomization(product) : [];
 
@@ -535,6 +422,7 @@ function ProductDetails() {
   const [quantity, setQuantity] = useState(1);
   const [instructions, setInstructions] = useState("");
   const [added, setAdded] = useState(false);
+  const [offerApplied, setOfferApplied] = useState(false);
   const [selected, setSelected] = useState(createDefaults);
 
   useEffect(() => {
@@ -542,14 +430,11 @@ function ProductDetails() {
     setQuantity(1);
     setInstructions("");
     setAdded(false);
-  }, [id]);
+    setOfferApplied(false);
+  }, [product?.id]);
 
   const updateSingle = (key, value) => {
-    setSelected((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-
+    setSelected((previous) => ({ ...previous, [key]: value }));
     setAdded(false);
   };
 
@@ -569,42 +454,36 @@ function ProductDetails() {
   };
 
   // ========================================
-  // CUSTOMIZATION PRICE
+  // PRICE CALCULATION
   // ========================================
 
-  // Original customization prices are source values.
-  // Convert to Rupees only when calculating the final price.
-
-  const customizationPrice = customization.reduce((total, group) => {
+  const customizationPrice = product?._id ? 0 : customization.reduce((total, group) => {
     const chosen = selected[group.key];
 
     if (group.multiple) {
       return (
         total +
         (chosen || []).reduce((sum, label) => {
-          const option = group.options.find(
-            (item) => item.label === label
-          );
-
-          return sum + (option?.price || 0);
+          const opt = group.options.find((item) => item.label === label);
+          return sum + (opt?.price || 0);
         }, 0)
       );
     }
 
-    const option = group.options.find(
-      (item) => item.label === chosen
-    );
-
-    return total + (option?.price || 0);
+    const opt = group.options.find((item) => item.label === chosen);
+    return total + (opt?.price || 0);
   }, 0);
 
-  // CONVERT PRODUCT + CUSTOMIZATION PRICE TO RUPEES ONCE
-
   const unitPrice = Math.round(
-    (Number(product?.price || 0) + customizationPrice) * 100
+    product?._id
+      ? Number(product.price || 0)
+      : (Number(product?.price || 0) + customizationPrice) * 100
   );
 
-  const totalPrice = unitPrice * quantity;
+  const rawTotalPrice = unitPrice * quantity;
+  const totalPrice = offerApplied
+    ? Math.round(rawTotalPrice * 0.8)
+    : rawTotalPrice;
 
   // ========================================
   // ADD TO CART
@@ -614,32 +493,24 @@ function ProductDetails() {
     if (!product) return;
 
     const cartItem = {
-      id: `${product.id}-${Date.now()}`,
-      productId: product.id,
+      id: `${product._id || product.id}-${Date.now()}`,
+      productId: product._id || product.id,
       name: product.name,
       category: product.category,
       image: product.image,
-
-      // Already in Rupees. Do not multiply again in Cart.
-      price: unitPrice,
-
+      price: offerApplied ? Math.round(unitPrice * 0.8) : unitPrice,
       quantity,
       totalPrice,
-
       customization: selected,
+      offerApplied,
       instructions,
     };
 
     let existingCart = [];
 
     try {
-      existingCart = JSON.parse(
-        localStorage.getItem("brewHavenCart") || "[]"
-      );
-
-      if (!Array.isArray(existingCart)) {
-        existingCart = [];
-      }
+      existingCart = JSON.parse(localStorage.getItem("brewHavenCart") || "[]");
+      if (!Array.isArray(existingCart)) existingCart = [];
     } catch (error) {
       console.error("Unable to read cart:", error);
       existingCart = [];
@@ -653,336 +524,290 @@ function ProductDetails() {
     setAdded(true);
   };
 
+  // ========================================
   // PRODUCT NOT FOUND
+  // ========================================
+
   if (!product) {
     return (
       <div className="product-not-found">
-        <h2>Product Not Found</h2>
+        <h2>{productLoadError || "Loading product..."}</h2>
         <Link to="/menu">Return to Menu</Link>
       </div>
     );
   }
 
   return (
-    <div className="product-page">
+    <div className="pd-page">
+      {/* SOFT DRIFTING BLOBS & COFFEE BEAN FALL */}
+      <div className="pd-bg" aria-hidden="true">
+        <span className="pd-blob b1" />
+        <span className="pd-blob b2" />
+        <span className="pd-blob b3" />
+        {BEAN_PARTICLES.map((bean, idx) => (
+          <span
+            key={idx}
+            className="pd-bean"
+            style={{
+              left: bean.left,
+              width: bean.size,
+              height: `calc(${bean.size} * 1.4)`,
+              animationDuration: bean.duration,
+              animationDelay: bean.delay,
+            }}
+          />
+        ))}
+      </div>
 
-      {/* HEADER */}
+      {/* TOP ROW: CHOCO COOKIE HERO + SIDE-BY-SIDE OFFERS */}
+      <section className="pd-top-row" id="offers">
+        <div className="pd-cookie-hero">
+          <div className="pd-cookie-copy">
+            <span className="pd-cookie-pill">✦ {CHOCO_COOKIE_FEATURE.badge}</span>
+            <h1>{CHOCO_COOKIE_FEATURE.title}</h1>
+            <p>{CHOCO_COOKIE_FEATURE.tagline}</p>
+            <div className="pd-cookie-actions">
+              <a href="#customize" className="pd-cookie-btn">
+                Customize Now →
+              </a>
+              <span className="pd-cookie-meta">100% Real Cocoa • Warm Oven Batch</span>
+            </div>
+          </div>
 
-      <header className="product-topbar">
-
-        <Link to="/" className="product-logo">
-          B. BREW HAVEN
-        </Link>
-
-        <span className="topbar-tagline">
-          CRAFTED WITH LOVE · SERVED WITH PASSION
-        </span>
-
-        <Link to="/menu" className="back-menu">
-          ← Back to Menu
-        </Link>
-
-      </header>
-
-
-      {/* MAIN ORDER LAYOUT */}
-
-      <main className="product-main">
-
-        {/* LEFT SIDE */}
-
-        <section className="product-left">
-
-          <div className="product-image-section">
-
+          <div className="pd-cookie-visual">
             <img
-              src={product.image}
-              alt={product.name}
-              className="main-product-image"
+              src={CHOCO_COOKIE_FEATURE.image}
+              alt="Freshly baked chocolate chunk cookie"
               onError={(event) => {
                 event.currentTarget.onerror = null;
                 event.currentTarget.src =
-                  "https://placehold.co/700x500/f7f3eb/35231c?text=Brew+Haven";
+                  "https://placehold.co/600x420/3a2418/e9c9a5?text=Choco+Cookie";
               }}
             />
+            <span className="pd-cookie-tag">HOT FROM OVEN</span>
+          </div>
+        </div>
 
-            <span className="image-label">
-              {product.category}
-            </span>
+        <aside className="pd-offer-side">
+          <div className="pd-offer-card">
+            <div className="pd-offer-top">
+              <span className="pd-offer-badge">{CHOCO_COOKIE_FEATURE.offerTag}</span>
+              <span className="pd-offer-code">CODE: {CHOCO_COOKIE_FEATURE.offerCode}</span>
+            </div>
+            <h2>{CHOCO_COOKIE_FEATURE.offerTitle}</h2>
+            <p>{CHOCO_COOKIE_FEATURE.offerDesc}</p>
 
+            <div className="pd-offer-perks">
+              <div>
+                <strong>20% OFF</strong>
+                <span>Order Total</span>
+              </div>
+              <div>
+                <strong>FREE</strong>
+                <span>Gift Note</span>
+              </div>
+              <div>
+                <strong>DAILY</strong>
+                <span>Fresh Bake</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className={`pd-offer-btn ${offerApplied ? "active" : ""}`}
+              onClick={() => {
+                setOfferApplied((prev) => !prev);
+                setAdded(false);
+              }}
+            >
+              {offerApplied ? "✓ 20% OFFER APPLIED" : "APPLY 20% OFFER →"}
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <div className="pd-layout">
+
+        {/* ============ LEFT : PRODUCT SHOWCASE ============ */}
+        <section className="pd-showcase">
+
+          <div className="pd-crumbs">
+            <Link to="/menu">← Back to Menu</Link>
+            <span className="pd-chip">{product.category}</span>
           </div>
 
-          <div className="product-intro">
+          <div className="pd-photo">
+            <img
+              src={product.image}
+              alt={product.name}
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src =
+                  "https://placehold.co/700x700/ead4b3/4a2f21?text=Brew+Haven";
+              }}
+            />
+            <span className="pd-fresh">✦ FRESHLY MADE</span>
+          </div>
 
-            <p className="product-eyebrow">
-              MADE FRESH, SERVED WITH LOVE
-            </p>
+          <div className="pd-info">
+            <p className="pd-eyebrow">MADE FRESH, SERVED WITH LOVE</p>
+            <h2>{product.name}</h2>
 
-            <h1>{product.name}</h1>
-
-            <div className="product-rating">
-              ★★★★★
-              <span>Brew Haven Favourite</span>
+            <div className="pd-rating">
+              ★★★★★ <span>Brew Haven Favourite</span>
             </div>
 
-            <h2 className="product-price">
-              {formatPrice(product.price)}
-            </h2>
+            <p className="pd-desc">{product.description}</p>
 
-            <p className="product-description">
-              {product.description}
-            </p>
-
-            <div className="product-mini-note">
-              ✦ Premium ingredients · Freshly prepared
+            <div className="pd-price">
+              <small>STARTING FROM</small>
+              <strong>
+                {product._id
+                  ? `LKR ${Number(product.price).toLocaleString("en-LK")}`
+                  : formatPrice(product.price)}
+              </strong>
             </div>
+          </div>
 
+          <div className="pd-promises">
+            <div><span>✦</span><small>Freshly<br />Prepared</small></div>
+            <div><span>☕</span><small>Artisan<br />Brewing</small></div>
+            <div><span>❦</span><small>Quality<br />Ingredients</small></div>
           </div>
 
         </section>
 
+        {/* ============ RIGHT : CUSTOMIZE ============ */}
+        <section className="pd-custom" id="customize">
 
-        {/* RIGHT SIDE - CUSTOMIZATION */}
-
-        <section className="product-right">
-
-          <div className="customization-heading">
-
+          <div className="pd-custom-head">
             <div>
-              <p className="product-eyebrow">
-                MAKE IT YOURS
-              </p>
-
+              <p className="pd-eyebrow dark">YOUR CUP, YOUR RULES</p>
               <h2>Customize Your Order</h2>
+              <p className="pd-sub">Make every little detail yours.</p>
             </div>
-
-            <span className="customization-badge">
-              PERSONALIZE
-            </span>
-
+            <span className="pd-badge">✦ PERSONALIZE</span>
           </div>
 
-
-          {/* ALL OPTIONS GRID */}
-
-          <div className="customization-grid">
-
+          <div className="pd-groups">
             {customization.map((group, index) => (
+              <div className="pd-group" key={group.key}>
 
-              <div
-                className="customization-group"
-                key={group.key}
-              >
-
-                <h3>
-                  <span className="group-number">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  {group.title.replace(/^\d+\.\s*/, "")}
-                </h3>
-
-
-                {/* MULTIPLE OPTIONS */}
+                <div className="pd-group-head">
+                  <span className="pd-num">{String(index + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h3>{group.title}</h3>
+                    <p>
+                      {group.multiple
+                        ? "Choose your favourite extras"
+                        : "Select your preference"}
+                    </p>
+                  </div>
+                </div>
 
                 {group.multiple ? (
-
-                  <div className="extra-options">
-
-                    {group.options.map((option) => {
-
-                      const isChecked = (
-                        selected[group.key] || []
-                      ).includes(option.label);
+                  <div className="pd-extras">
+                    {group.options.map((opt) => {
+                      const isChecked = (selected[group.key] || []).includes(opt.label);
 
                       return (
-
-                        <label
-                          key={option.label}
-                          className={
-                            isChecked ? "extra-selected" : ""
-                          }
-                        >
-
+                        <label key={opt.label} className={isChecked ? "on" : ""}>
                           <input
                             type="checkbox"
                             checked={isChecked}
-                            onChange={() =>
-                              updateMultiple(
-                                group.key,
-                                option.label
-                              )
-                            }
+                            onChange={() => updateMultiple(group.key, opt.label)}
                           />
-
-                          <span className="extra-name">
-                            {option.label}
+                          <span className="pd-tick">{isChecked ? "✓" : "+"}</span>
+                          <span className="pd-extra-name">{opt.label}</span>
+                          <span className="pd-extra-price">
+                            {product._id ? "FREE" : opt.price > 0 ? `+${formatPrice(opt.price)}` : "FREE"}
                           </span>
-
-                          <span className="extra-price">
-                            {option.price > 0
-                              ? `+${formatPrice(option.price)}`
-                              : "Free"}
-                          </span>
-
                         </label>
-
                       );
                     })}
-
                   </div>
-
                 ) : (
-
-                  /* SINGLE OPTIONS */
-
-                  <div className="option-row">
-
-                    {group.options.map((option) => (
-
+                  <div className="pd-choices">
+                    {group.options.map((opt) => (
                       <button
                         type="button"
-                        key={option.label}
-                        className={`choice-button ${
-                          selected[group.key] === option.label
-                            ? "selected"
-                            : ""
-                        }`}
-                        onClick={() =>
-                          updateSingle(
-                            group.key,
-                            option.label
-                          )
-                        }
+                        key={opt.label}
+                        className={selected[group.key] === opt.label ? "on" : ""}
+                        onClick={() => updateSingle(group.key, opt.label)}
                       >
-
-                        <span>{option.label}</span>
-
-                        {option.price > 0 && (
-                          <small>
-                            +{formatPrice(option.price)}
-                          </small>
-                        )}
-
+                        {opt.label}
+                        {!product._id && opt.price > 0 && <small>+{formatPrice(opt.price)}</small>}
                       </button>
-
                     ))}
-
                   </div>
-
                 )}
 
               </div>
-
             ))}
-
           </div>
 
-
-          {/* SPECIAL INSTRUCTIONS */}
-
-          <div className="instructions-box">
-
-            <label htmlFor="special-instructions">
-              Special Instructions
-            </label>
-
-            <input
+          {/* NOTE */}
+          <div className="pd-note">
+            <label htmlFor="special-instructions">✎ A Little Note for Us</label>
+            <textarea
               id="special-instructions"
-              type="text"
-              placeholder="Any special requests? (Optional)"
+              placeholder="Tell us how you would love your order..."
               value={instructions}
               onChange={(event) => {
                 setInstructions(event.target.value);
                 setAdded(false);
               }}
             />
-
           </div>
 
+          {/* ORDER BAR */}
+          <div className="pd-order">
 
-          {/* ORDER BOTTOM BAR */}
-
-          <div className="order-bottom">
-
-            <div className="quantity-section">
-
+            <div className="pd-qty">
               <span>QUANTITY</span>
-
-              <div className="quantity-control">
-
+              <div>
                 <button
                   type="button"
                   aria-label="Decrease quantity"
-                  onClick={() =>
-                    setQuantity((previous) =>
-                      Math.max(1, previous - 1)
-                    )
-                  }
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 >
                   −
                 </button>
-
                 <strong>{quantity}</strong>
-
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  onClick={() =>
-                    setQuantity((previous) => previous + 1)
-                  }
+                  onClick={() => setQuantity((q) => q + 1)}
                 >
                   +
                 </button>
-
               </div>
-
             </div>
 
-
-            <div className="total-display">
-
-              <span>TOTAL PRICE</span>
-
-              <strong>
-                {formatRupees(totalPrice)}
-              </strong>
-
+            <div className="pd-total">
+              <span>{offerApplied ? "YOUR TOTAL (20% OFF)" : "YOUR TOTAL"}</span>
+              <strong>{formatRupees(totalPrice)}</strong>
             </div>
 
-
-            <button
-              type="button"
-              className="add-cart-button"
-              onClick={addToCart}
-            >
-
-              {added
-                ? "✓ ADDED TO CART"
-                : "ADD TO CART →"}
-
+            <button type="button" className="pd-add" onClick={addToCart}>
+              {added ? "✓ ADDED TO CART" : "ADD TO CART →"}
             </button>
 
           </div>
 
-
           {added && (
-
-            <div className="cart-success">
-
-              ✓ {product.name} added successfully!
-
-              <Link to="/cart">
-                View Cart →
-              </Link>
-
+            <div className="pd-success">
+              <span>✓</span>
+              <div>
+                <strong>{product.name} added successfully!</strong>
+                <p>Your delicious choice is waiting in your cart.</p>
+              </div>
+              <Link to="/cart">View Cart →</Link>
             </div>
-
           )}
 
         </section>
-
-      </main>
+      </div>
 
     </div>
   );

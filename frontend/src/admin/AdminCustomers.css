@@ -1,0 +1,357 @@
+.admin-customers {
+  width: 100%;
+  color: #2c1b12;
+}
+
+/* Page Heading */
+
+.customers-page-heading {
+  margin-bottom: 28px;
+}
+
+.customers-eyebrow {
+  color: #a8794f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.customers-page-heading h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 30px;
+  margin: 8px 0;
+  color: #29180f;
+}
+
+.customers-page-heading p {
+  color: #927d6a;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Summary Cards */
+
+.customers-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.customers-summary-card {
+  background: #fffaf1;
+  padding: 22px;
+  border-radius: 12px;
+  border: 1px solid rgba(87, 56, 33, 0.08);
+  box-shadow: 0 5px 20px rgba(58, 36, 24, 0.035);
+}
+
+.customers-summary-card span {
+  color: #927d6a;
+  font-size: 11px;
+}
+
+.customers-summary-card h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 25px;
+  color: #3c2517;
+  margin: 13px 0 0;
+}
+
+/* Customers List */
+
+.customers-list-panel {
+  background: #fffaf1;
+  padding: 25px;
+  border-radius: 13px;
+  border: 1px solid rgba(87, 56, 33, 0.08);
+  box-shadow: 0 5px 20px rgba(58, 36, 24, 0.035);
+}
+
+.customers-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.customers-list-heading h3 {
+  font-family: "Playfair Display", serif;
+  font-size: 20px;
+  margin: 0 0 6px;
+  color: #2b190f;
+}
+
+.customers-list-heading p {
+  color: #a18e7b;
+  font-size: 11px;
+  margin: 0;
+}
+
+.customers-search {
+  width: 230px;
+  padding: 11px 14px;
+  border: 1px solid #e5d6c3;
+  border-radius: 7px;
+  outline: none;
+  background: #fffdf9;
+  font-size: 11px;
+  color: #493224;
+}
+
+.customers-search:focus {
+  border-color: #a8794f;
+}
+
+/* Customers Table */
+
+.customers-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.customers-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.customers-table th {
+  color: #a18e7b;
+  font-size: 9px;
+  letter-spacing: 1px;
+  font-weight: 700;
+  padding: 14px 12px;
+  border-bottom: 1px solid #eadcc9;
+}
+
+.customers-table td {
+  padding: 17px 12px;
+  border-bottom: 1px solid #f0e7dc;
+  font-size: 11px;
+  color: #715c49;
+}
+
+.customers-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Customer Info */
+
+.customer-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.customer-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: #f2e3d0;
+  color: #8b5632;
+  border-radius: 50%;
+  font-family: "Playfair Display", serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.customer-info div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.customer-info strong {
+  color: #493224;
+  font-size: 12px;
+}
+
+.customer-info span {
+  color: #a18e7b;
+  font-size: 10px;
+}
+
+.customer-spent {
+  color: #4a2c1b !important;
+  font-weight: 700;
+}
+
+/* View Button */
+
+.customer-view-btn {
+  background: #f2e3d0;
+  color: #80502f;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.customer-view-btn:hover {
+  background: #e7d0b6;
+}
+
+.no-customers {
+  text-align: center;
+  padding: 35px !important;
+  color: #a18e7b !important;
+}
+
+/* Customer Details Modal */
+
+.customer-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(30, 18, 11, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.customer-details-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: #fffaf1;
+  border-radius: 15px;
+  padding: 30px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.customer-modal-close {
+  position: absolute;
+  top: 15px;
+  right: 17px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #f2e3d0;
+  color: #6c4328;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.customer-modal-avatar {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 15px;
+  background: #f2e3d0;
+  color: #8b5632;
+  border-radius: 50%;
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.customer-modal-label {
+  color: #a8794f;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.customer-details-modal h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 23px;
+  color: #2b190f;
+  margin: 9px 0 22px;
+}
+
+.customer-detail-list {
+  text-align: left;
+  border-top: 1px solid #eadcc9;
+}
+
+.customer-detail-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eee3d5;
+}
+
+.customer-detail-list span {
+  color: #a18e7b;
+  font-size: 11px;
+}
+
+.customer-detail-list strong {
+  color: #493224;
+  font-size: 11px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.customer-modal-done {
+  width: 100%;
+  padding: 12px;
+  margin-top: 22px;
+  border: none;
+  border-radius: 7px;
+  background: #8b5632;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.customer-modal-done:hover {
+  background: #5d351e;
+}
+
+/* Demo Note */
+
+.customers-demo-note {
+  text-align: right;
+  color: #a18e7b;
+  font-size: 10px;
+  margin-top: 15px;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .customers-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  .customers-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .customers-search {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .customers-list-panel {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 450px) {
+  .customers-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .customer-details-modal {
+    padding: 23px 18px;
+  }
+}

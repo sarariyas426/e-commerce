@@ -1,21 +1,30 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Yellowtail&display=swap');
+
+/* =========================================
+   BREW HAVEN - LOGIN PAGE
+   Espresso | Caramel | Cream | Glassmorphism
+========================================= */
 
 .auth-page {
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
-  background: #f8f4ec;
+  background: #f7ead8;
   font-family: 'DM Sans', sans-serif;
   color: #35231c;
+  overflow: hidden;
 }
 
-/* LEFT IMAGE */
+/* =========================================
+   LEFT IMAGE SECTION
+========================================= */
 
 .auth-image {
   min-height: 100vh;
   position: relative;
   background-size: cover;
   background-position: center;
+  background-image: url("https://images.unsplash.com/photo-1445116572660-236099ec97a0?w=1600");
 }
 
 .login-image {
@@ -29,27 +38,38 @@
   flex-direction: column;
   justify-content: space-between;
   color: white;
-  background: linear-gradient(
-    180deg,
-    rgba(24, 15, 10, 0.5),
-    rgba(24, 15, 10, 0.15),
-    rgba(24, 15, 10, 0.8)
-  );
+
+  background:
+    linear-gradient(
+      180deg,
+      rgba(36, 20, 13, 0.65),
+      rgba(36, 20, 13, 0.28),
+      rgba(36, 20, 13, 0.88)
+    );
 }
 
+/* BRAND */
+
 .auth-brand {
-  color: white;
+  color: #fffaf1;
   font-family: 'Playfair Display', serif;
   font-size: 32px;
   font-weight: 700;
   text-decoration: none;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
+  transition: 0.3s;
+}
+
+.auth-brand:hover {
+  color: #e9c9a5;
 }
 
 .auth-brand span {
   font-size: 17px;
   letter-spacing: 4px;
 }
+
+/* IMAGE TEXT */
 
 .auth-image-content {
   max-width: 550px;
@@ -60,11 +80,12 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 3px;
-  color: #a77c47;
+  color: #b9773f;
+  text-transform: uppercase;
 }
 
 .auth-image-content .auth-eyebrow {
-  color: #e7c58f;
+  color: #e9c9a5;
 }
 
 .auth-image-content h1 {
@@ -73,15 +94,20 @@
   font-weight: 500;
   line-height: 1.12;
   margin: 22px 0;
+  color: #fffaf1;
 }
 
 .auth-image-content h1 i {
-  color: #e6c18b;
+  color: #e9b982;
+  font-family: 'Yellowtail', cursive;
   font-weight: 400;
+  font-style: normal;
 }
 
 .auth-image-content p {
+  font-family: 'DM Sans', sans-serif;
   font-size: 14px;
+  line-height: 1.9;
   color: #eee5dc;
   letter-spacing: 0.5px;
 }
@@ -92,7 +118,9 @@
   color: #e9d8c5;
 }
 
-/* RIGHT FORM */
+/* =========================================
+   RIGHT FORM SECTION
+========================================= */
 
 .auth-form-side {
   min-height: 100vh;
@@ -101,31 +129,70 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(201, 151, 100, 0.18),
+      transparent 38%
+    ),
+    linear-gradient(
+      135deg,
+      #fbf3e6,
+      #f7ead8,
+      #fffaf1
+    );
+
+  position: relative;
 }
+
+/* FORM CONTAINER */
 
 .auth-form-container {
   width: 100%;
   max-width: 430px;
+  padding: 38px 35px;
+
+  background: rgba(255, 250, 241, 0.65);
+  border: 1px solid rgba(185, 119, 63, 0.16);
+  border-radius: 22px;
+
+  box-shadow:
+    0 20px 55px rgba(58, 36, 24, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
+/* FORM HEADING */
+
 .auth-form-container h2 {
-  font-family: 'Playfair Display', serif;
-  font-size: 48px;
-  font-weight: 500;
+  font-family: 'Yellowtail', cursive;
+  font-size: 54px;
+  font-weight: 400;
   margin: 18px 0 10px;
-  color: #35231c;
+  color: #3a2418;
+  line-height: 1.2;
 }
 
 .auth-form-container h2 i {
-  color: #854b40;
+  color: #b9773f;
+  font-family: 'Yellowtail', cursive;
   font-weight: 400;
 }
 
 .auth-description {
-  color: #88796f;
+  color: #8b786a;
+  font-family: 'DM Sans', sans-serif;
   font-size: 13px;
+  line-height: 1.8;
   margin-bottom: 38px;
 }
+
+/* =========================================
+   INPUT FIELDS
+========================================= */
 
 .auth-input-group {
   margin-bottom: 23px;
@@ -133,30 +200,45 @@
 
 .auth-input-group label {
   display: block;
-  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   margin-bottom: 10px;
   text-transform: uppercase;
+  color: #5a4030;
 }
 
 .auth-input-group input {
   width: 100%;
   height: 53px;
   padding: 0 17px;
-  background: #fffdf9;
-  border: 1px solid #e6ddd0;
+
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #e5d4c0;
+  border-radius: 10px;
+
   outline: none;
   font-family: 'DM Sans', sans-serif;
   font-size: 13px;
   color: #35231c;
-  transition: 0.3s;
+
+  transition: all 0.3s ease;
+}
+
+.auth-input-group input::placeholder {
+  color: #b1a093;
 }
 
 .auth-input-group input:focus {
-  border-color: #9c754a;
-  box-shadow: 0 0 0 3px rgba(156, 117, 74, 0.09);
+  background: #fffdf9;
+  border-color: #b9773f;
+  box-shadow: 0 0 0 4px rgba(185, 119, 63, 0.10);
 }
+
+/* =========================================
+   REMEMBER / FORGOT PASSWORD
+========================================= */
 
 .auth-options {
   display: flex;
@@ -165,6 +247,7 @@
   font-size: 11px;
   margin: 5px 0 28px;
   color: #75665d;
+  font-family: 'DM Sans', sans-serif;
 }
 
 .remember-option {
@@ -175,25 +258,46 @@
 
 .remember-option input {
   accent-color: #713b37;
+  cursor: pointer;
 }
 
 .forgot-password {
-  color: #854b40;
+  color: #9b6039;
   cursor: pointer;
+  transition: 0.3s;
 }
+
+.forgot-password:hover {
+  color: #3a2418;
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
 
 .auth-submit {
   width: 100%;
   height: 55px;
-  background: #713b37;
-  color: white;
-  border: none;
+
+  background: linear-gradient(
+    135deg,
+    #713b37,
+    #3a2418
+  );
+
+  color: #fffaf1;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+
   font-family: 'DM Sans', sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2px;
+
   cursor: pointer;
-  transition: 0.3s;
+  transition: all 0.35s ease;
+
+  box-shadow: 0 8px 20px rgba(58, 36, 24, 0.18);
 }
 
 .auth-submit span {
@@ -202,17 +306,30 @@
 }
 
 .auth-submit:hover {
-  background: #35231c;
-  transform: translateY(-2px);
+  background: linear-gradient(
+    135deg,
+    #a9683b,
+    #713b37
+  );
+
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(58, 36, 24, 0.24);
 }
+
+/* =========================================
+   DIVIDER
+========================================= */
 
 .auth-divider {
   display: flex;
   align-items: center;
   gap: 15px;
   margin: 30px 0;
+
   color: #a2968b;
+  font-family: 'DM Sans', sans-serif;
   font-size: 10px;
+  letter-spacing: 1px;
 }
 
 .auth-divider::before,
@@ -220,37 +337,57 @@
   content: "";
   height: 1px;
   flex: 1;
-  background: #e6ddd0;
+  background: #e6d6c4;
 }
+
+/* =========================================
+   REGISTER LINK
+========================================= */
 
 .auth-switch {
   text-align: center;
+  font-family: 'DM Sans', sans-serif;
   font-size: 12px;
   color: #82756b;
 }
 
 .auth-switch a {
-  color: #713b37;
+  color: #854b40;
   font-weight: 700;
   margin-left: 5px;
   text-decoration: none;
+  transition: 0.3s;
 }
 
 .auth-switch a:hover {
+  color: #b9773f;
   text-decoration: underline;
 }
+
+/* BACK HOME */
 
 .back-home {
   display: block;
   text-align: center;
   margin-top: 35px;
+
   color: #8d7c70;
+  font-family: 'DM Sans', sans-serif;
   font-size: 11px;
   text-decoration: none;
+
+  transition: 0.3s;
 }
 
+.back-home:hover {
+  color: #713b37;
+}
+
+/* COPYRIGHT */
+
 .auth-copyright {
-  margin-top: 65px;
+  margin-top: 35px;
+  font-family: 'DM Sans', sans-serif;
   font-size: 9px;
   letter-spacing: 1.5px;
   color: #a19489;
@@ -261,9 +398,12 @@
   display: none;
 }
 
-/* RESPONSIVE */
+/* =========================================
+   RESPONSIVE
+========================================= */
 
 @media (max-width: 850px) {
+
   .auth-page {
     grid-template-columns: 1fr;
   }
@@ -276,28 +416,136 @@
     padding: 35px 25px;
   }
 
+  .auth-form-container {
+    max-width: 460px;
+    padding: 35px 28px;
+  }
+
   .auth-mobile-brand {
     display: block;
-    margin-bottom: 55px;
+    margin-bottom: 35px;
+
     color: #713b37;
     font-family: 'Playfair Display', serif;
-    font-size: 25px;
+    font-size: 27px;
     font-weight: 700;
     letter-spacing: 2px;
     text-decoration: none;
   }
 
   .auth-copyright {
-    margin-top: 50px;
+    margin-top: 30px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+
+  .auth-form-container h2 {
+    font-size: 45px;
+  }
+
+  .auth-form-side {
+    padding: 25px 18px;
+  }
+
+  .auth-form-container {
+    padding: 30px 22px;
+    border-radius: 18px;
+  }
+
+  .auth-description {
+    margin-bottom: 28px;
+  }
+
+  .auth-options {
+    font-size: 10px;
+  }
+
+  .auth-submit {
+    height: 52px;
+  }
+}/* =================================
+   FULL PAGE FALLING COFFEE EFFECT
+================================= */
+
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(circle at 20% 20%, #f0dcc3, transparent 40%),
+    linear-gradient(135deg, #fffaf1, #f7ead8);
+}
+
+/* Remove left image panel */
+.auth-image {
+  display: none !important;
+}
+
+/* Full page coffee bean pattern */
+.auth-page::before {
+  content: "";
+  position: absolute;
+  inset: -100px;
+
+  background-image:
+    radial-gradient(ellipse 9px 15px at 30px 40px, #a66b3f 48%, transparent 55%),
+    radial-gradient(ellipse 8px 14px at 100px 120px, #704329 48%, transparent 55%),
+    radial-gradient(ellipse 10px 16px at 180px 70px, #bd8654 48%, transparent 55%),
+    radial-gradient(ellipse 8px 13px at 240px 160px, #8c5735 48%, transparent 55%);
+
+  background-size: 280px 280px;
+  opacity: 0.18;
+
+  animation: coffeeBeansFall 18s linear infinite;
+  pointer-events: none;
+}
+
+/* Center login form */
+.auth-form-side {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  background: transparent;
+}
+
+/* Login card */
+.auth-form-container {
+  width: 100%;
+  max-width: 450px;
+  padding: 45px 38px;
+
+  background: rgba(255, 250, 241, 0.85);
+  border: 1px solid rgba(185, 119, 63, 0.2);
+  border-radius: 22px;
+
+  box-shadow: 0 20px 60px rgba(58, 36, 24, 0.12);
+
+  backdrop-filter: blur(14px);
+}
+
+@keyframes coffeeBeansFall {
+  from {
+    background-position: 0 -280px;
+  }
+
+  to {
+    background-position: 0 560px;
   }
 }
 
 @media (max-width: 480px) {
-  .auth-form-container h2 {
-    font-size: 39px;
-  }
-
-  .auth-form-side {
-    padding: 25px 22px;
+  .auth-form-container {
+    padding: 32px 23px;
   }
 }
